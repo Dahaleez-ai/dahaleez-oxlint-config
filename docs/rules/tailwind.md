@@ -26,6 +26,22 @@ Require complete Tailwind class names instead of interpolating or concatenating 
 - **Type information:** not needed
 - **Fix:** —
 
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "ui": {
+        "type": "boolean"
+      }
+    }
+  }
+]
+```
+
 ## `@dahaleez/tailwind/use-logical-classes`
 
 Require a logical Tailwind utility over its physical left/right twin in class values, so a right-to-left layout mirrors.
@@ -33,3 +49,19 @@ Require a logical Tailwind utility over its physical left/right twin in class va
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** autofix
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "ui": {
+        "type": "boolean"
+      }
+    }
+  }
+]
+```

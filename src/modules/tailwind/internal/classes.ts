@@ -82,3 +82,13 @@ export const isClassBuilderCall = (
     importedMember(context, callee, CLASS_BUILDER_MODULES) !== undefined
   )
 }
+
+export const checkUi = (context: Context): boolean => {
+  const [options] = context.options
+  return (
+    typeof options === "object" &&
+    options !== null &&
+    !Array.isArray(options) &&
+    options["ui"] === true
+  )
+}

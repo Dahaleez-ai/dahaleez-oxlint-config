@@ -50,7 +50,7 @@ export const typescriptManifest: ModuleManifest<
 > = defineManifest({
   name: "@dahaleez/typescript",
   plugin: new URL("./plugin.js", import.meta.url).href,
-  enabledWhen: "always on, in every entry",
+  enabledWhen: "always on via `typescript()`, `react()` and `effect()`",
   rules: {
     "explicit-return-types": { offIn: [...TEST_FILES, ...JAVASCRIPT_FILES] },
     "max-cognitive-complexity": {},

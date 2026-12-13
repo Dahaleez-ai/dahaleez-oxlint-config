@@ -2,8 +2,10 @@ import { defineRule } from "@oxlint/plugins"
 import type { Context, ESTree, Rule } from "@oxlint/plugins"
 
 import { ancestors } from "../../../lib/ast.ts"
+import { classVisitor } from "../internal/class-values.ts"
 import {
   attributeName,
+  checkUi,
   CLASS_ATTRIBUTE,
   CLASS_BINDING,
   isClassBuilderCall,
@@ -137,15 +139,51 @@ export const useLogicalClasses: Rule = defineRule({
         "Require a logical Tailwind utility over its physical left/right twin in class values, so a right-to-left layout mirrors.",
     },
     fixable: "code",
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        additionalProperties: false,
+        properties: { ui: { type: "boolean" } },
+      },
+    ],
     messages: {
       useLogical:
         "Use the logical utilities so the layout mirrors in right-to-left locales: {{replacements}}.",
     },
   },
   createOnce(context) {
+    let uiEnabled = false
+    const seen = new Set<ESTree.Node>()
+    const ui = classVisitor(context, (parts) => {
+      for (const { node, text } of parts) {
+        if (seen.has(node) || inClassValue(context, node)) {
+          continue
+        }
+        seen.add(node)
+        const { replacements } = rewrite(text)
+        if (replacements.length > 0) {
+          context.report({
+            node,
+            messageId: "useLogical",
+            data: { replacements: describe(replacements) },
+          })
+        }
+      }
+    })
     return {
+      JSXAttribute(node) {
+        if (uiEnabled) {
+          ui.JSXAttribute?.(node)
+        }
+      },
+      CallExpression(node) {
+        if (uiEnabled) {
+          ui.CallExpression?.(node)
+        }
+      },
       before() {
+        uiEnabled = checkUi(context)
+        seen.clear()
         return PHYSICAL_ANYWHERE.test(context.sourceCode.text)
       },
       Literal(node) {

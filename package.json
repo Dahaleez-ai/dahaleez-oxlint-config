@@ -47,6 +47,10 @@
       "types": "./dist/entries/effect.d.ts",
       "default": "./dist/entries/effect.js"
     },
+    "./design": {
+      "types": "./dist/entries/design.d.ts",
+      "default": "./dist/entries/design.js"
+    },
     "./fmt": {
       "types": "./dist/entries/fmt.d.ts",
       "default": "./dist/entries/fmt.js"

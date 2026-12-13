@@ -45,6 +45,7 @@ package.
 | `dahaleez-oxlint-config/typescript` | Any TypeScript project |
 | `dahaleez-oxlint-config/react` | React web apps. Includes everything in `typescript()`. |
 | `dahaleez-oxlint-config/effect` | Effect 4 code. Includes everything in `typescript()`. |
+| [`dahaleez-oxlint-config/design`](docs/design.md) | Add UI design checks to an existing preset. |
 
 A React app with an Effect backend uses both:
 
@@ -62,21 +63,44 @@ export default defineConfig({
 The order does not matter. The Effect rules only report code that uses
 Effect.
 
+### Design checks for agents
+
+Add `design()` after your base preset. It checks classes and inline styles
+in JSX and Effect UI, with no project configuration required.
+
+```ts
+import { design } from "dahaleez-oxlint-config/design"
+import { effect } from "dahaleez-oxlint-config/effect"
+import { defineConfig } from "oxlint"
+
+export default defineConfig({
+  extends: [effect(), design()],
+  env: effect().env,
+})
+```
+
+For React use `extends: [react(), design()]` and `env: react().env`.
+The shared static and logical class checks run once. To give agents your
+exact replacement utilities, component imports and variants, follow the
+[design configuration examples](docs/design.md).
+
 ## Rules
 
 - 413 rules with `typescript()`, 551 with `react()` and 478 with `effect()`,
-  counted with every library module on. 143 of them are custom rules.
+  counted with every library module on.
+- `design()` enables seven checks, two shared with React. A configured
+  component contract enables an eighth. The package ships 149 custom rules.
 - The lint run also reports TypeScript compiler errors.
-- Each entry turns off a few rules in test files, config files, `.d.ts`
-  files and JavaScript files, where those rules do not fit.
+- The base presets turn off a few rules in test files, config files,
+  `.d.ts` files and JavaScript files, where those rules do not fit.
 
 The full list, with what each rule reports, is in
 [docs/README.md](docs/README.md).
 
 ## Comments
 
-All presets reject prose comments by default except a single line explaining
-a business decision the code cannot convey.
+The TypeScript, React and Effect presets reject prose comments by default
+except a single line explaining a business decision the code cannot convey.
 
 ```ts
 // business-decision: Merchant contracts cap refunds at 30 days.
@@ -98,7 +122,7 @@ library is in your `package.json`.
 
 | Module | Entry | Turns on with |
 | --- | --- | --- |
-| `@dahaleez/vitest` | all | `vitest` or `@effect/vitest` |
+| `@dahaleez/vitest` | TypeScript, React and Effect | `vitest` or `@effect/vitest` |
 | `@dahaleez/query` | `react()` | `@tanstack/react-query` |
 | `@dahaleez/tailwind` | `react()` | `tailwindcss` |
 | `@dahaleez/i18n` | `react()` | i18next, Lingui, react-intl, use-intl, next-intl or Paraglide |
@@ -136,8 +160,8 @@ effect({
 
 ### Function complexity
 
-All presets check JavaScript and TypeScript functions. Each limit defaults
-to 20. A score of 20 passes and 21 reports an error. Set either limit to
+The TypeScript, React and Effect presets check JavaScript and TypeScript
+functions. Each limit defaults to 20. A score of 20 passes and 21 reports an error. Set either limit to
 `false` to disable just that check.
 
 ```ts

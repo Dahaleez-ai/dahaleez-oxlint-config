@@ -12,7 +12,7 @@ pnpm run docs     # regenerate docs/ (bare `pnpm docs` is a pnpm built-in)
 
 ```
 src/
-  entries/        typescript(), react(), effect(), fmt() — what consumers import
+  entries/        typescript(), react(), effect(), design(), fmt() — what consumers import
     rules/        the native oxlint rule tables each entry sets
   lib/            shared helpers: AST, scope, import resolution, tsrs types, composition
   modules/<name>/ one module = one oxlint JS plugin = one rule namespace (@dahaleez/<name>)

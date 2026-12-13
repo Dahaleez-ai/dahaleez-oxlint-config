@@ -2,7 +2,7 @@
 
 # `@dahaleez/typescript`
 
-In `typescript()`: always on, in every entry.
+In `typescript()`: always on via `typescript()`, `react()` and `effect()`.
 
 | Rule | Description |
 | --- | --- |

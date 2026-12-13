@@ -1,10 +1,12 @@
 import { defineRule } from "@oxlint/plugins"
-import type { Context, ESTree, Rule } from "@oxlint/plugins"
+import type { ESTree, Rule } from "@oxlint/plugins"
 
-import { memberName, staticString, unwrapExpression } from "../../../lib/ast.ts"
-import { constInitializer } from "../../../lib/scope.ts"
+import { staticString, unwrapExpression } from "../../../lib/ast.ts"
+import { builderValues } from "../../../lib/ui.ts"
+import { classParts } from "../internal/class-values.ts"
 import {
   attributeName,
+  checkUi,
   CLASS_ATTRIBUTE,
   CLASS_BINDING,
   isClassBuilderCall,
@@ -93,38 +95,6 @@ const edges = (node: ESTree.Node): Edges => {
   }
 }
 
-/** Only follow expressions that supply a class, skipping conditions and object flag values. */
-const classParts = (
-  context: Context,
-  value: ESTree.Node
-): ReadonlyArray<ESTree.Node> => {
-  switch (value.type) {
-    case "Identifier": {
-      const init = constInitializer(context, value)
-      return init === undefined ? [] : [init]
-    }
-    case "ConditionalExpression":
-      return [value.consequent, value.alternate]
-    case "LogicalExpression":
-      return value.operator === "&&" ? [value.right] : [value.left, value.right]
-    case "CallExpression":
-      return value.callee.type === "MemberExpression" &&
-        memberName(value.callee) === "join"
-        ? [value.callee.object]
-        : []
-    case "ArrayExpression":
-      return value.elements.filter((element) => element !== null)
-    case "ObjectExpression":
-      return value.properties.flatMap((property) =>
-        property.type === "Property" && property.computed ? [property.key] : []
-      )
-    case "SpreadElement":
-      return [value.argument]
-    default:
-      return []
-  }
-}
-
 export const requireStaticClasses: Rule = defineRule({
   meta: {
     type: "problem",
@@ -132,13 +102,20 @@ export const requireStaticClasses: Rule = defineRule({
       description:
         "Require complete Tailwind class names instead of interpolating or concatenating parts of a class.",
     },
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        additionalProperties: false,
+        properties: { ui: { type: "boolean" } },
+      },
+    ],
     messages: {
       splitClass:
-        "Choose between complete class names such as `bg-red-500` and `bg-blue-500` so Tailwind can detect them in the source.",
+        "Choose between complete class names such as `p-2` and `p-4` so Tailwind can detect them in the source.",
     },
   },
   createOnce(context) {
+    let uiEnabled = false
     const seen = new Set<ESTree.Node>()
     const check = (node: ESTree.Node): void => {
       const value = unwrapExpression(node)
@@ -155,12 +132,13 @@ export const requireStaticClasses: Rule = defineRule({
         }
         return
       }
-      for (const part of classParts(context, value)) {
+      for (const part of classParts(context, value, "static")) {
         check(part)
       }
     }
     return {
       before() {
+        uiEnabled = checkUi(context)
         seen.clear()
         const { text } = context.sourceCode
         return text.includes("${") || text.includes("+")
@@ -184,6 +162,11 @@ export const requireStaticClasses: Rule = defineRule({
         }
       },
       CallExpression(node) {
+        if (uiEnabled) {
+          for (const argument of builderValues(context, node, "class")) {
+            check(argument)
+          }
+        }
         if (isClassBuilderCall(context, node)) {
           for (const argument of node.arguments) {
             check(argument)
