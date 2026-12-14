@@ -21,9 +21,11 @@ export type DesignRule =
   | "min-hit-area"
   | "no-forced-scrollbars"
   | "no-icon-glyphs"
+  | "no-raw-svg-colors"
   | "no-static-styles"
   | "no-static-viewport-height"
   | "no-stretched-sticky"
+  | "no-unknown-classes"
   | "no-viewport-width"
   | "overlay-lifetime"
   | "pointer-cursor"
@@ -39,6 +41,7 @@ export type DesignRule =
   | "require-motion-preference"
   | "require-parent"
   | "require-parts"
+  | "require-readable-classes"
   | "require-scroll-padding"
   | "require-variable-fallback"
   | "require-visible-focus"
@@ -74,9 +77,11 @@ export const designManifest: ModuleManifest<DesignRule> = defineManifest({
     "min-hit-area": {},
     "no-forced-scrollbars": {},
     "no-icon-glyphs": {},
+    "no-raw-svg-colors": {},
     "no-static-styles": {},
     "no-static-viewport-height": {},
     "no-stretched-sticky": {},
+    "no-unknown-classes": {},
     "no-viewport-width": {},
     "overlay-lifetime": {},
     "pointer-cursor": {},
@@ -92,6 +97,7 @@ export const designManifest: ModuleManifest<DesignRule> = defineManifest({
     "require-motion-preference": {},
     "require-parent": {},
     "require-parts": {},
+    "require-readable-classes": {},
     "require-scroll-padding": {},
     "require-variable-fallback": {},
     "require-visible-focus": {},

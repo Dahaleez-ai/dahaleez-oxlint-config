@@ -4,6 +4,7 @@ import type { ESTree, Rule } from "@oxlint/plugins"
 import { htmlTag } from "../../../lib/ui.ts"
 import { intrinsicTag } from "../../react/internal/jsx.ts"
 import { CLASS_ATTRIBUTE } from "../../tailwind/internal/classes.ts"
+import { variantGuidance } from "../internal/component-variants.ts"
 import {
   componentSchema,
   componentUses,
@@ -42,8 +43,7 @@ export const componentContracts: Rule = defineRule({
         "Use a supported `{{prop}}` on `{{name}}` from `{{from}}`. Choose {{allowed}}.",
       restyle:
         "Remove `{{prop}}` on `{{name}}` imported from `{{from}}`. {{guidance}}",
-      utility:
-        "Remove `{{token}}` from `{{prop}}` on `{{name}}`. Use an allowed utility or change the shared component.",
+      utility: "Remove `{{token}}` from `{{prop}}` on `{{name}}`. {{guidance}}",
       spread:
         "Pass explicit props or a statically known object to `{{name}}` so its contract can be checked.",
       opaque:
@@ -52,6 +52,14 @@ export const componentContracts: Rule = defineRule({
   },
   createOnce(context) {
     let contracts: ReadonlyArray<ComponentContract> = []
+
+    const hints = new Map<ComponentContract, string | undefined>()
+    const guidanceFor = (contract: ComponentContract): string | undefined => {
+      if (!hints.has(contract)) {
+        hints.set(contract, variantGuidance(context, contract))
+      }
+      return hints.get(contract)
+    }
 
     const prefer = (
       node: ESTree.Node,
@@ -82,11 +90,9 @@ export const componentContracts: Rule = defineRule({
       const { name, from, variants } = contract
       const classes = CLASS_ATTRIBUTE.test(prop)
       if (!stylingAllowed(contract, prop)) {
-        const names = Object.keys(variants ?? {})
         const guidance =
-          names.length === 0
-            ? "Change the shared component if it needs another style."
-            : `Use its ${names.join(", ")} props instead.`
+          guidanceFor(contract) ??
+          "Change the shared component if it needs another style."
         context.report({
           node,
           messageId: "restyle",
@@ -111,7 +117,14 @@ export const componentContracts: Rule = defineRule({
             context.report({
               node,
               messageId: "utility",
-              data: { name, prop, token },
+              data: {
+                name,
+                prop,
+                token,
+                guidance:
+                  guidanceFor(contract) ??
+                  "Use an allowed utility or change the shared component.",
+              },
             })
           }
         } else if (values !== undefined && !values.includes(token)) {
@@ -127,6 +140,7 @@ export const componentContracts: Rule = defineRule({
 
     return {
       before() {
+        hints.clear()
         const [options] = context.options
         contracts = Array.isArray(options)
           ? options.flatMap((option) => (isContract(option) ? [option] : []))

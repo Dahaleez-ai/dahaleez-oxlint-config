@@ -16,6 +16,10 @@ import { tailwindManifest } from "../modules/tailwind/manifest.ts"
 export type { ComponentContract, DesignRule }
 
 export interface DesignTokens {
+  /** Tailwind v4 CSS entry relative to the working directory. False skips compiler analysis. */
+  readonly theme?: string | false
+  /** Other project CSS files that define plain classes outside the theme. */
+  readonly stylesheets?: ReadonlyArray<string>
   /** Exact utility names. A base utility also permits its variants. */
   readonly allow?: ReadonlyArray<string>
   /** Base utility to project utility, keeping variant prefixes. */
@@ -30,6 +34,15 @@ export interface DesignOptions {
   readonly files?: ReadonlyArray<string>
   readonly excludeFiles?: ReadonlyArray<string>
   readonly tokens?: DesignTokens
+  readonly styles?: {
+    readonly allowColors?: ReadonlyArray<string>
+    readonly allowDynamicProperties?: ReadonlyArray<string>
+  }
+  readonly classes?: {
+    readonly allowHelpers?: ReadonlyArray<string>
+    readonly allowPassthrough?: ReadonlyArray<string>
+    readonly allowComponentSpreads?: boolean
+  }
   readonly components?: ReadonlyArray<ComponentContract>
   readonly publicModules?: ReadonlyArray<string>
   readonly restrictApplicationStyling?: boolean
@@ -67,26 +80,55 @@ const CONTRACT_RULES: ReadonlyArray<DesignRule> = [
   "transform-origin",
 ]
 
+type SetRule = (
+  name: DesignRule,
+  value:
+    | DesignTokens
+    | ReadonlyArray<ComponentContract>
+    | Readonly<
+        Record<
+          string,
+          | string
+          | number
+          | boolean
+          | ReadonlyArray<string>
+          | ReadonlyArray<ComponentContract>
+        >
+      >
+) => void
+
+const configureStyling = (
+  options: DesignOptions,
+  components: ReadonlyArray<ComponentContract>,
+  set: SetRule
+): void => {
+  if (options.tokens !== undefined) {
+    set("use-tokens", options.tokens)
+    set("no-unknown-classes", options.tokens)
+  }
+  if (options.styles !== undefined) {
+    set("no-static-styles", options.styles)
+  }
+  const colors = options.styles?.allowColors
+  const theme = options.tokens?.theme
+  if (colors !== undefined || theme !== undefined) {
+    const allowColors = colors ?? []
+    set(
+      "no-raw-svg-colors",
+      theme === undefined ? { allowColors } : { allowColors, theme }
+    )
+  }
+  if (components.length > 0 || options.classes !== undefined) {
+    set("require-readable-classes", { components, ...options.classes })
+  }
+}
+
 const configure = (
   options: DesignOptions,
   components: ReadonlyArray<ComponentContract>,
   rules: RuleMap
 ): void => {
-  const set = (
-    name: DesignRule,
-    value:
-      | DesignTokens
-      | ReadonlyArray<ComponentContract>
-      | Readonly<
-          Record<
-            string,
-            | number
-            | boolean
-            | ReadonlyArray<string>
-            | ReadonlyArray<ComponentContract>
-          >
-        >
-  ): void => {
+  const set: SetRule = (name, value): void => {
     rules[`@dahaleez/design/${name}`] = ["error", value]
   }
   if (components.length > 0) {
@@ -113,9 +155,7 @@ const configure = (
   if (options.fixedTracks !== undefined) {
     set("prefer-auto-fill", { fixedTracks: options.fixedTracks })
   }
-  if (options.tokens !== undefined) {
-    set("use-tokens", options.tokens)
-  }
+  configureStyling(options, components, set)
   if (options.definedVariables !== undefined) {
     set("stylesheet-policy", { defined: options.definedVariables })
   }

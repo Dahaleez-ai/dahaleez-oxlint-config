@@ -25,9 +25,11 @@ In `design()`: enabled by design() unless excluded, with project contracts appli
 | [`min-hit-area`](#dahaleezdesignmin-hit-area) | Require a minimum target size for controls with explicit dimensions. |
 | [`no-forced-scrollbars`](#dahaleezdesignno-forced-scrollbars) | Prefer automatic overflow to forcing scrollbars on empty or short content. |
 | [`no-icon-glyphs`](#dahaleezdesignno-icon-glyphs) | Use an icon component or descriptive text for icon-only controls. |
-| [`no-static-styles`](#dahaleezdesignno-static-styles) | Move fixed inline styles to classes while allowing runtime values and CSS custom properties. |
+| [`no-raw-svg-colors`](#dahaleezdesignno-raw-svg-colors) | Use currentColor or semantic color variables for SVG paint attributes. |
+| [`no-static-styles`](#dahaleezdesignno-static-styles) | Move inline styles and style tags to classes and pass runtime values through CSS custom properties. |
 | [`no-static-viewport-height`](#dahaleezdesignno-static-viewport-height) | Use a dynamic viewport height for full-height mobile layouts. |
 | [`no-stretched-sticky`](#dahaleezdesignno-stretched-sticky) | Prevent a sticky grid item from stretching to the full height of its track. |
+| [`no-unknown-classes`](#dahaleezdesignno-unknown-classes) | Check complete class names and variants against the project's Tailwind CSS theme. |
 | [`no-viewport-width`](#dahaleezdesignno-viewport-width) | Avoid viewport-wide elements that can overflow a scrollable page. |
 | [`overlay-lifetime`](#dahaleezdesignoverlay-lifetime) | Keep persistent overlays mounted while their open prop changes. |
 | [`pointer-cursor`](#dahaleezdesignpointer-cursor) | Require the configured cursor on enabled controls. |
@@ -43,6 +45,7 @@ In `design()`: enabled by design() unless excluded, with project contracts appli
 | [`require-motion-preference`](#dahaleezdesignrequire-motion-preference) | Respect reduced motion for animations and smooth scrolling. |
 | [`require-parent`](#dahaleezdesignrequire-parent) | Require configured component parts to appear under their owning parent. |
 | [`require-parts`](#dahaleezdesignrequire-parts) | Require declared component parts and accessible names for inspectable dialogs. |
+| [`require-readable-classes`](#dahaleezdesignrequire-readable-classes) | Require readable class values and statically known component props. |
 | [`require-scroll-padding`](#dahaleezdesignrequire-scroll-padding) | Keep focused menu items clear of the padding on vertical scroll containers. |
 | [`require-variable-fallback`](#dahaleezdesignrequire-variable-fallback) | Provide a fallback for variables missing from a known CSS variable inventory. |
 | [`require-visible-focus`](#dahaleezdesignrequire-visible-focus) | Require a visible focus indicator when removing the outline. |
@@ -264,6 +267,9 @@ Options schema:
                 },
                 "minItems": 1
               }
+            },
+            "discoverVariants": {
+              "type": "boolean"
             },
             "strict": {
               "type": "boolean"
@@ -574,6 +580,9 @@ Options schema:
                 },
                 "minItems": 1
               }
+            },
+            "discoverVariants": {
+              "type": "boolean"
             },
             "strict": {
               "type": "boolean"
@@ -905,6 +914,9 @@ Options schema:
             },
             "minItems": 1
           }
+        },
+        "discoverVariants": {
+          "type": "boolean"
         },
         "strict": {
           "type": "boolean"
@@ -1585,6 +1597,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -1918,6 +1933,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -2225,6 +2243,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -2531,6 +2552,9 @@ Options schema:
                 },
                 "minItems": 1
               }
+            },
+            "discoverVariants": {
+              "type": "boolean"
             },
             "strict": {
               "type": "boolean"
@@ -3039,6 +3063,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -3321,13 +3348,78 @@ Options schema:
 ]
 ```
 
-## `@dahaleez/design/no-static-styles`
+## `@dahaleez/design/no-raw-svg-colors`
 
-Move fixed inline styles to classes while allowing runtime values and CSS custom properties.
+Use currentColor or semantic color variables for SVG paint attributes.
 
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "theme": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "enum": [
+              false
+            ]
+          }
+        ]
+      },
+      "allowColors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/no-static-styles`
+
+Move inline styles and style tags to classes and pass runtime values through CSS custom properties.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allowDynamicProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "allowColors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/design/no-static-viewport-height`
 
@@ -3344,6 +3436,67 @@ Prevent a sticky grid item from stretching to the full height of its track.
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/design/no-unknown-classes`
+
+Check complete class names and variants against the project's Tailwind CSS theme.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allow": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "stylesheets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "families": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "replace": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "theme": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "enum": [
+              false
+            ]
+          }
+        ]
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/design/no-viewport-width`
 
@@ -3736,6 +3889,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -4091,6 +4247,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -4405,6 +4564,9 @@ Options schema:
                 },
                 "minItems": 1
               }
+            },
+            "discoverVariants": {
+              "type": "boolean"
             },
             "strict": {
               "type": "boolean"
@@ -4879,6 +5041,333 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/require-readable-classes`
+
+Require readable class values and statically known component props.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "discoverVariants": {
+              "type": "boolean"
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "allowComponentSpreads": {
+        "type": "boolean"
+      },
+      "allowHelpers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allowPassthrough": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+]
+```
+
 ## `@dahaleez/design/require-scroll-padding`
 
 Keep focused menu items clear of the padding on vertical scroll containers.
@@ -5187,6 +5676,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -5493,6 +5985,9 @@ Options schema:
                 },
                 "minItems": 1
               }
+            },
+            "discoverVariants": {
+              "type": "boolean"
             },
             "strict": {
               "type": "boolean"
@@ -5801,6 +6296,9 @@ Options schema:
                 "minItems": 1
               }
             },
+            "discoverVariants": {
+              "type": "boolean"
+            },
             "strict": {
               "type": "boolean"
             },
@@ -5922,6 +6420,12 @@ Options schema:
           "type": "string"
         }
       },
+      "stylesheets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
       "families": {
         "type": "object",
         "additionalProperties": {
@@ -5936,6 +6440,19 @@ Options schema:
         "additionalProperties": {
           "type": "string"
         }
+      },
+      "theme": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "enum": [
+              false
+            ]
+          }
+        ]
       }
     }
   }

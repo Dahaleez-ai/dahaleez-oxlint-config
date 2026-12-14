@@ -14,6 +14,8 @@ export interface ComponentContract extends CompositionContract {
   /** Intrinsic tags and imports this component replaces. */
   readonly replaces?: ReadonlyArray<string | ComponentImport>
   readonly variants?: Readonly<Record<string, ReadonlyArray<string>>>
+  /** Suggest linked local cva and tv choices when variants are omitted. Defaults to true. */
+  readonly discoverVariants?: boolean
   /** Require inspectable prop spreads, variant values and complete classes. */
   readonly strict?: boolean
   /** Default permission for classes and styles. Defaults to false. */
@@ -66,6 +68,7 @@ export const componentSchema: Schema = {
       type: "object",
       additionalProperties: { ...strings, minItems: 1 },
     },
+    discoverVariants: { type: "boolean" },
     strict: { type: "boolean" },
     allowRestyling: { type: "boolean" },
     allowStyle: { type: "boolean" },
@@ -227,16 +230,36 @@ export const componentUses = (
   if (targets.size === 0 || node.importKind === "type") {
     return []
   }
-  const uses = importUses(context, node, new Set(targets.keys())).flatMap(
-    (use) => {
-      const match = targets.get(use.name)
-      return match === undefined ? [] : [{ ...match, node: use.node }]
-    }
-  )
-  const fallback = targets.get("default")
   const specifier = node.specifiers.find(
     (item) => item.type === "ImportDefaultSpecifier"
   )
+  const uses = importUses(context, node, new Set(targets.keys())).flatMap(
+    (use) => {
+      const match = targets.get(use.name)
+      if (match === undefined) {
+        return []
+      }
+      // why: A default export can expose members with different implementations than the named exports.
+      if (
+        specifier !== undefined &&
+        (use.node.type === "JSXMemberExpression" ||
+          use.node.type === "MemberExpression") &&
+        (use.node.object.type === "JSXIdentifier" ||
+          use.node.object.type === "Identifier") &&
+        use.node.object.name === specifier.local.name
+      ) {
+        return [
+          {
+            ...match,
+            node: use.node,
+            contract: { ...match.contract, discoverVariants: false },
+          },
+        ]
+      }
+      return [{ ...match, node: use.node }]
+    }
+  )
+  const fallback = targets.get("default")
   if (fallback !== undefined && specifier !== undefined) {
     const references = context.sourceCode
       .getDeclaredVariables(specifier)

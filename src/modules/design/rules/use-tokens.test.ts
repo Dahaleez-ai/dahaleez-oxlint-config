@@ -14,6 +14,7 @@ const base = 'const base = "inline-flex " + "text-[13px]"; '
 
 ruleTester("tsx").run("use-tokens", useTokens, {
   valid: [
+    '<div className="bg-[currentColor] bg-[transparent] content-[red] font-[Georgia] [font-family:Red]"/>',
     '<div className="bg-unconfigured text-invented" />',
     {
       code: '<main className="md:!bg-surface/70 hover:bg-brand-action! gap-4 -gap-section text-unconfigured bg-(--image) bg-[var(--ink)] [background:var(--fill)]" />',
@@ -47,6 +48,10 @@ ruleTester("tsx").run("use-tokens", useTokens, {
     },
   ],
   invalid: [
+    {
+      code: '<div className="bg-[red] text-[color:RebeccaPurple] hover:fill-[blue]/50 [border-color:orange]"/>',
+      errors: [color, color, color, color],
+    },
     {
       code: '<div className="text-2xl text-3xl/7 text-[length:var(--size)]" />',
       options: [{ families: { text: ["2xl"] } }],

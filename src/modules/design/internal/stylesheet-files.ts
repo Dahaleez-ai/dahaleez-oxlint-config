@@ -9,7 +9,7 @@ import {
 } from "node:fs"
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path"
 
-import type { ESTree } from "@oxlint/plugins"
+import type { Context, ESTree } from "@oxlint/plugins"
 import { parse } from "postcss"
 import type { ChildNode } from "postcss"
 
@@ -42,7 +42,10 @@ const local = (root: string, path: string): boolean => {
   )
 }
 
-const read = (path: string, remaining: number): Buffer | undefined => {
+export const readStylesheet = (
+  path: string,
+  remaining: number
+): Buffer | undefined => {
   const stat = statSync(path)
   if (!stat.isFile() || stat.size > Math.min(MAX_BYTES, remaining)) {
     return undefined
@@ -167,7 +170,7 @@ export const stylesheets = (
         continue
       }
       seen.add(canonical)
-      const css = read(canonical, remaining)
+      const css = readStylesheet(canonical, remaining)
       if (!css) {
         complete = false
         continue
@@ -193,4 +196,48 @@ export const stylesheets = (
     }
   }
   return { files, complete }
+}
+
+export const addSelectors = (names: Set<string>, selector: string): void => {
+  for (const match of selector
+    .replaceAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu, "")
+    .matchAll(/\.([a-zA-Z_-][\w-]*)/gu)) {
+    if (match[1] !== undefined) {
+      names.add(match[1])
+    }
+  }
+}
+
+export const externalClasses = (
+  context: Context,
+  paths: ReadonlyArray<string>
+): ReadonlySet<string> => {
+  const source = context.sourceCode.ast
+  const imports: Array<StylesheetImport> = paths.map((path) => ({
+    path: resolve(context.cwd, path),
+    source,
+  }))
+  for (const node of source.body) {
+    if (
+      node.type === "ImportDeclaration" &&
+      node.importKind !== "type" &&
+      /^\.\.?\/[^?#]+\.css$/u.test(node.source.value) &&
+      !node.source.value.endsWith(".module.css")
+    ) {
+      imports.push({ source: node.source, path: node.source.value })
+    }
+  }
+  const names = new Set<string>()
+  if (imports.length === 0) {
+    return names
+  }
+  for (const file of stylesheets(context.cwd, context.filename, imports)
+    .files) {
+    for (const node of file.nodes) {
+      if (node.type === "rule") {
+        addSelectors(names, node.selector)
+      }
+    }
+  }
+  return names
 }

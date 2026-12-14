@@ -26,7 +26,12 @@ export const htmlTag = (
     return undefined
   }
   const name = memberName(node)
-  return name !== undefined && /^[a-z][a-z0-9]*$/u.test(name) ? name : undefined
+  return name !== undefined &&
+    /^(?:[a-z][a-z0-9]*|svgText|textPath|clipPath|linearGradient|radialGradient|foreignObject)$/u.test(
+      name
+    )
+    ? name
+    : undefined
 }
 
 const kitCall = (context: Context, call: ESTree.CallExpression): boolean => {

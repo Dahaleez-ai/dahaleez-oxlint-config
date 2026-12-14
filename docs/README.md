@@ -11,7 +11,7 @@
 | [`@dahaleez/query`](rules/query.md) | `react()` | auto-enabled when `@tanstack/react-query` is a dependency | 11 |
 | [`@dahaleez/tailwind`](rules/tailwind.md) | `react()` | auto-enabled when `tailwindcss` is a dependency | 3 |
 | [`@dahaleez/i18n`](rules/i18n.md) | `react()` | auto-enabled when an i18n library (i18next, Lingui, react-intl, use-intl, next-intl, Paraglide) is a dependency | 3 |
-| [`@dahaleez/design`](rules/design.md) | `design()` | enabled by design() unless excluded, with project contracts applied where declared | 46 |
+| [`@dahaleez/design`](rules/design.md) | `design()` | enabled by design() unless excluded, with project contracts applied where declared | 49 |
 | [`@dahaleez/effect`](rules/effect.md) | `effect()` | always on via `effect()` | 62 |
 | [`@dahaleez/effect-ui`](rules/effect-ui.md) | `effect()` | on via `effect()` for Effect UI APIs, unless `ui: false` | 4 |
 

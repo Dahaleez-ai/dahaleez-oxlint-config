@@ -80,6 +80,10 @@ const tokens: Validator = (value) =>
   validateFields<DesignTokens>(
     value,
     {
+      theme: (path) =>
+        path === false || (typeof path === "string" && path.endsWith(".css")),
+      stylesheets: (paths) =>
+        list(paths) && paths.every((path) => path.endsWith(".css")),
       allow: list,
       replace: (map) =>
         isPlainObject(map) &&
@@ -108,6 +112,25 @@ export const validateOptions = (options: DesignOptions): void => {
         files: list,
         excludeFiles: list,
         tokens,
+        styles: (value) =>
+          validateFields<NonNullable<DesignOptions["styles"]>>(
+            value,
+            {
+              allowColors: list,
+              allowDynamicProperties: list,
+            },
+            "design.styles"
+          ),
+        classes: (value) =>
+          validateFields<NonNullable<DesignOptions["classes"]>>(
+            value,
+            {
+              allowHelpers: list,
+              allowPassthrough: list,
+              allowComponentSpreads: flag,
+            },
+            "design.classes"
+          ),
         components: contracts,
         publicModules: list,
         restrictApplicationStyling: flag,

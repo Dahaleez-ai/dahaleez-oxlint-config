@@ -1,6 +1,6 @@
 # Design checks for JSX and Effect UI
 
-`design()` enables 48 checks at error severity in your Oxlint config. It leaves the base
+`design()` enables 51 checks at error severity in your Oxlint config. It leaves the base
 preset's environment, library detection and type checking in place.
 No theme file, component catalog or Tailwind installation is required.
 
@@ -20,7 +20,7 @@ For Effect UI, import `effect` from `dahaleez-oxlint-config/effect` and use
 
 ## What runs by default
 
-The [46 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
+The [49 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
 are on. The latter keep their existing IDs so an element checked by React
 and design receives one finding per rule. No other linter or executable
 is needed. Rules that require project facts wait for those facts. For
@@ -28,7 +28,7 @@ example, a native button is a valid control until your policy declares a replace
 
 | Area | What the preset looks for |
 | --- | --- |
-| Tokens and styles | Raw palettes and color literals, numeric arbitrary utilities, split class names, fixed inline styles, physical side utilities and undefined variables in a known inventory. |
+| Tokens and styles | Unknown utilities and variants, raw colors and SVG paints, numeric arbitrary utilities, unreadable or split classes, inline styles, physical side utilities and undefined variables in a known inventory. |
 | Components | Disallowed imports, unapproved variants, parent and part relationships, restyling, icon sources, overlay unmounts, early exit content and missing placeholders under declared contracts. |
 | Accessibility | Removed focus indicators, non-keyboard focus ring policies, icon glyphs, missing dialog names, and broken submit references in complete document trees. |
 | Layout | Flex truncation, wrapped spacing, fixed dimensions, image distortion, nested radii, sticky grid alignment, scroll and overflow behavior, viewport units, and mobile text input sizing. |
@@ -60,12 +60,92 @@ styling of uncontracted elements, including recognized DOM mutations.
 Use `publicModules: ["@app/ui", "@app/ui/icons"]` to restrict deeper
 implementation imports while allowing those two public entry points.
 
+## Check classes against the project theme
+
+The preset includes a Tailwind v4 compiler. Oxlint starts it only when
+there are utilities or SVG paints to check and a theme is available.
+It looks up the directory tree from each source file to the working
+directory for a CSS entry importing `tailwindcss`. Conventional names
+include `tailwind.css`, `app.css`, `globals.css` and `styles.css`.
+If the nearest directory has multiple entries, choose one explicitly.
+
+```ts
+design({
+  tokens: {
+    theme: "apps/web/src/app.css",
+    stylesheets: ["apps/web/src/reader.css"],
+    allow: ["copy-label"],
+  },
+})
+```
+
+Paths start at the Oxlint working directory. Set `tokens.stylesheets` for
+global class selectors loaded elsewhere. Simple selectors in the theme
+and local CSS imports are already recognized. Use `tokens.allow` for
+intentional markers such as test hooks. Named groups and peers work by
+default.
+
+- `no-unknown-classes` checks whether the compiler generates CSS for a
+  complete utility and its variants, including project utilities and
+  custom variants. It can suggest `hover:flex-col` for `hover:flex-cols`.
+- `use-tokens` uses the theme's spacing, text and radius values to suggest
+  named replacements. For example, with `--spacing: 0.5rem`, it suggests
+  `p-2` for `p-[16px]`, assuming a 16 px rem. Explicit replacements win.
+- Raw palette colors, literal colors and SVG paints can get a nearby
+  semantic utility from the theme. Color comparisons use OKLab and
+  matching alpha. Review the meaning of the suggested color before
+  changing the code. These suggestions never edit your files.
+
+The compiler reads CSS imports and skips JavaScript plugins and config
+modules. It reads up to 32 stylesheets, 256 KiB each and 1 MiB total.
+It checks up to 4,096 distinct class names of at most 512 characters per
+source file. An unusable explicit theme reports a configuration finding
+on files with class candidates. Missing, ambiguous or unsupported automatic
+themes defer compiler checks. Set `tokens.theme: false` to disable
+compilation. Palette, arbitrary value and explicit policy checks still run.
+
+## Keep classes and styles inspectable
+
+`require-readable-classes` checks opaque class expressions and unresolved
+component prop spreads. Use complete strings, a finite map, explicit props
+or a forwarded `className`. The token checks also read static class values
+in local variant recipes and their compound variants.
+
+`no-static-styles` rejects inline style tags, opaque style objects and
+ordinary inline declarations, including runtime values. Use a utility
+such as `w-[var(--progress)]` with `style={{ "--progress": progress }}`
+for values that must change at runtime. Raw colors in custom properties
+and SVG paint attributes are checked too.
+
+Keep exceptions narrow. The following example trusts an imported helper
+by its exported name (including aliases), permits an extra forwarded prop
+and allows only runtime widths and one literal paint.
+
+```ts
+design({
+  classes: {
+    allowHelpers: ["resolveClasses"],
+    allowPassthrough: ["extraClasses"],
+    allowComponentSpreads: false,
+  },
+  styles: { allowDynamicProperties: ["width"], allowColors: ["#ff1267"] },
+})
+```
+
+An explicit `strict` setting on a component delegates class and spread
+checks to that contract. For configured components imported directly
+from a relative source, restyling messages can suggest public variants
+connected to a local `cva` or `tv` definition. Inferred choices are
+advisory. Explicit `variants` take precedence. Set `discoverVariants: false`
+on the component to disable discovery. Dynamic recipes, re-exports and
+unrelated definitions are skipped.
+
+
 ## Tell agents which utilities and components to use
 
 The following example assumes the project exports `Action` and has
 `bg-danger` and `text-caption` utilities. Substitute your own names.
-Without those settings, the preset suggests a type of fix and leaves the
-choice of utility and component to the project.
+Explicit mappings let agents use your preferred names even when no theme is available.
 
 ```ts
 import { design } from "dahaleez-oxlint-config/design"
@@ -200,16 +280,18 @@ import { Toggle } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 
 const base = "inline-flex " + "text-[13px]"
-h.button.class(cn(base, options.class))
-Toggle<Msg>(h, toggleOptions).class(cn(base, options.class))
+function view(h, options) {
+  h.button.class(cn(base, options.class))
+  return Toggle<Msg>(h, { props: { pressed: false } }).class(cn(base, options.class))
+}
 ```
 
 The token check reports the literal in `base` once. It also checks JSX
 class props, class and style bindings such as `cardClasses` and
 `tubeStyles`, nested style maps, and `.attr("class", value)`. It follows
 same-file constants, branches, arrays, class helper arguments and object
-keys in class helpers. It skips ordinary copy, unrelated calls and dynamic
-values it cannot resolve.
+keys in class helpers. It skips ordinary copy and unrelated calls. The
+readability rule separately reports class expressions it cannot resolve.
 
 These are syntax checks. The HTML builder convention is `h.tag` on a
 parameter or an ambient helper. Kit calls resolve through imports from

@@ -11,7 +11,13 @@ import { createRequire } from "node:module"
 import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path"
 
 import type { Context, ESTree } from "@oxlint/plugins"
-import type { Node, ObjectExpression, parseSync, Program } from "oxc-parser"
+import type {
+  Node,
+  ObjectExpression,
+  ParseResult,
+  parseSync,
+  Program,
+} from "oxc-parser"
 
 import { memberName, unwrapChain } from "../../../lib/ast.ts"
 import { importOf } from "../../../lib/imports.ts"
@@ -31,7 +37,6 @@ interface ExportedClass {
 }
 
 type Exports = ReadonlyMap<string, ExportedClass | undefined>
-const files = new WeakMap<ESTree.Program, Map<string, Exports | undefined>>()
 
 const candidates = (path: string): ReadonlyArray<string> => {
   const extension = extname(path)
@@ -195,9 +200,19 @@ const localValues = (program: Program): Values => {
   return locals
 }
 
-const exportedValues = (path: string, text: string): Exports | undefined => {
+interface LocalModule {
+  readonly path: string
+  readonly result: ParseResult
+  readonly exports: ReadonlyMap<string, string | undefined>
+}
+
+const parse = (
+  cwd: string,
+  path: string,
+  text: string
+): LocalModule | undefined => {
   const require = createRequire(import.meta.url)
-  // oxlint-disable-next-line typescript/no-unsafe-assignment -- Defer the native parser until a class input references a local file.
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- Defer the native parser until a relative import needs inspection.
   const parser: { readonly parseSync: typeof parseSync } = require("oxc-parser")
   const result = parser.parseSync(path, text, {
     preserveParens: false,
@@ -206,8 +221,7 @@ const exportedValues = (path: string, text: string): Exports | undefined => {
   if (result.errors.length > 0) {
     return undefined
   }
-  const values = new Map<string, ExportedClass | undefined>()
-  const locals = localValues(result.program)
+  const bindings = new Map<string, string | undefined>()
   for (const { entries } of result.module.staticExports) {
     for (const { isType, moduleRequest, exportName, localName } of entries) {
       if (isType || (moduleRequest !== null && exportName.name === null)) {
@@ -215,44 +229,59 @@ const exportedValues = (path: string, text: string): Exports | undefined => {
       }
       const name = exportName.name ?? "default"
       // why: TypeScript syntax permits duplicate export aliases. Neither binding is authoritative.
-      const unresolved = moduleRequest !== null || values.has(name)
-      const local = localName.name ?? "default"
-      const value = unresolved ? undefined : locals.get(local)
-      values.set(
-        name,
-        value === undefined
-          ? undefined
-          : {
-              value,
-              checkedAtDeclaration: classBinding(local),
-            }
-      )
+      const unresolved = moduleRequest !== null || bindings.has(name)
+      bindings.set(name, unresolved ? undefined : (localName.name ?? "default"))
+    }
+  }
+  return { path: relative(realpathSync(cwd), path), result, exports: bindings }
+}
+
+/** Each analysis has its own per-file budget so advisory reads cannot displace class checks. */
+export const localModuleReader = <T>(
+  inspect: (file: LocalModule) => T
+): ((context: Context, source: string) => T | undefined) => {
+  const files = new WeakMap<ESTree.Program, Map<string, T | undefined>>()
+  return (context, source) => {
+    if (!/^\.\.?\/[^?#:\\]+$/u.test(source)) {
+      return undefined
+    }
+    const root = context.sourceCode.ast
+    const cache = files.get(root) ?? new Map<string, T | undefined>()
+    if (cache.has(source) || cache.size >= MAX_FILES) {
+      return cache.get(source)
+    }
+    files.set(root, cache)
+    cache.set(source, undefined)
+    try {
+      const path = localFile(context, source)
+      if (path === undefined) {
+        return undefined
+      }
+      const text = read(path)
+      const file =
+        text === undefined ? undefined : parse(context.cwd, path, text)
+      const value = file === undefined ? undefined : inspect(file)
+      cache.set(source, value)
+      return value
+    } catch {
+      return undefined
+    }
+  }
+}
+
+const load = localModuleReader<Exports>(({ result, exports }) => {
+  const locals = localValues(result.program)
+  const values = new Map<string, ExportedClass>()
+  for (const [name, local] of exports) {
+    if (local !== undefined) {
+      const value = locals.get(local)
+      if (value !== undefined) {
+        values.set(name, { value, checkedAtDeclaration: classBinding(local) })
+      }
     }
   }
   return values
-}
-
-const load = (context: Context, source: string): Exports | undefined => {
-  const root = context.sourceCode.ast
-  const cache = files.get(root) ?? new Map<string, Exports | undefined>()
-  if (cache.has(source) || cache.size >= MAX_FILES) {
-    return cache.get(source)
-  }
-  files.set(root, cache)
-  cache.set(source, undefined)
-  try {
-    const path = localFile(context, source)
-    if (path === undefined) {
-      return undefined
-    }
-    const text = read(path)
-    const values = text === undefined ? undefined : exportedValues(path, text)
-    cache.set(source, values)
-    return values
-  } catch {
-    return undefined
-  }
-}
+})
 
 /** Resolve only direct relative imports. Never evaluate a module or follow re-exports. */
 export const importedClass = (
@@ -274,11 +303,7 @@ export const importedClass = (
     return undefined
   }
   const binding = importOf(context, base)
-  if (
-    !binding ||
-    binding.typeOnly ||
-    !/^\.\.?\/[^?#:\\]+$/u.test(binding.source)
-  ) {
+  if (!binding || binding.typeOnly) {
     return undefined
   }
   const name = binding.imported ?? keys.shift()

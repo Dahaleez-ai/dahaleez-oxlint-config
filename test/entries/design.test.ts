@@ -284,6 +284,7 @@ it("resolves relative class constants across modules without evaluating applicat
     "src/effect.ts @dahaleez/design(animation-duration)",
     "src/effect.ts @dahaleez/design(use-tokens)",
     "src/effect.ts @dahaleez/tailwind(use-logical-classes)",
+    "src/unrelated.tsx @dahaleez/design(require-readable-classes)",
     "src/view.tsx @dahaleez/design(input-font-size)",
     "src/view.tsx @dahaleez/tailwind(use-logical-classes)",
   ])
@@ -416,4 +417,185 @@ it("keeps conditional layout and background utilities in their own branches", as
       ].map((rule) => `${file} @dahaleez/design(${rule})`)
     )
   )
+})
+
+describe("design theme integration", () => {
+  const css = '@import "tailwindcss"; @import "./tokens.css";'
+  const tokens = `@theme {
+    --color-brand: #ff1267;
+    --color-action: var(--color-red-500);
+    --radius-control: 10px;
+    --spacing: 0.5rem;
+  }
+  @utility tap-target { min-height: 44px }
+  @custom-variant selected (&[data-selected]);
+  .legacy-class { display: flex }`
+
+  it("uses one local theme for JSX and Effect UI, with validated replacement utilities", async () => {
+    const classes =
+      "hover:flex-cols hovr:flex rounded-huge p-[16px] rounded-[10px] hover:bg-red-500"
+    const result = await lintProject({
+      config: standalone(),
+      files: {
+        "src/app.css": css,
+        "src/tokens.css": tokens,
+        "src/ui/page.tsx": `<><div className="${classes}"/><svg fill="#ff1267"/><div className={getClasses()} /><style>{css}</style></>`,
+        "src/ui/page.ts": `h.div.class("${classes}"); h.svg.attr("fill","#ff1267"); h.div.class(getClasses()); h.style.children(css)`,
+        "src/ui/local.css": ".local-only { display: grid }",
+        "src/ui/clean.tsx": `import "./local.css"; <div className="local-only group/foo peer dark tap-target selected:bg-brand legacy-class p-2 rounded-control"/>`,
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual(
+      ["src/ui/page.ts", "src/ui/page.tsx"].flatMap((file) =>
+        [
+          "no-raw-svg-colors",
+          "no-static-styles",
+          "no-unknown-classes",
+          "no-unknown-classes",
+          "no-unknown-classes",
+          "require-readable-classes",
+          "use-tokens",
+          "use-tokens",
+          "use-tokens",
+        ].map((rule) => `${file} @dahaleez/design(${rule})`)
+      )
+    )
+    for (const filename of ["src/ui/page.ts", "src/ui/page.tsx"]) {
+      const messages = result
+        .filter((d) => d.filename === filename)
+        .map((d) => d.message)
+      for (const value of [
+        "hover:flex-col",
+        "hover:flex",
+        "rounded-huge",
+        "p-2",
+        "rounded-control",
+        "hover:bg-action",
+        "fill-brand",
+      ]) {
+        expect(messages).toContainEqual(expect.stringContaining(`\`${value}\``))
+      }
+    }
+  })
+
+  it("honors explicit themes, global stylesheets, and narrow exceptions", async () => {
+    const result = await lintProject({
+      config: standalone(`{
+        tokens: { theme:"theme/base.css", stylesheets:["assets/global.css"], allow:["app-hook"] },
+        styles: {allowDynamicProperties:["width"],allowColors:["#ff1267"]},
+        classes: {allowHelpers:["resolveStyle"],allowPassthrough:["extra"],allowComponentSpreads:true}
+      }`),
+      files: {
+        "theme/base.css": css,
+        "theme/tokens.css": tokens,
+        "assets/global.css": '@import "./more.css";',
+        "assets/more.css": ".global { display:block }",
+        "view.tsx": `import {resolveStyle as lookup} from "./helper"
+          const View = ({extra}) => <><svg fill="#ff1267"/><div className="global app-hook tap-target" style={{width}}/>
+          <Item {...other}/><span className={lookup(value)}/><span className={extra}/><div className="missing-utility"/></>`,
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual([
+      "view.tsx @dahaleez/design(no-unknown-classes)",
+    ])
+    expect(result[0]?.message).toContain("missing-utility")
+  })
+
+  it("checks recipe values without interpreting selectors or inline CSS as utility names", async () => {
+    const result = await lintProject({
+      config: standalone(),
+      files: {
+        "app.css": css,
+        "tokens.css": tokens,
+        "recipe.tsx": `import { cva as define } from "class-variance-authority"
+          import { tv } from "tailwind-variants"
+          const sizes = { sm: "p-[16px]", lg: "flex-missing" }
+          const button = define("flex", { variants: {size:sizes}, defaultVariants:{ size:"sm" }, compoundVariants:[{size:"sm",className:"bg-red-500"}] })
+          const box = tv({slots:{body:"flex", main:"unknown-slot"},variants:{tone:{primary:{body:"text-white"}}}})
+          const style = {color:"rebeccapurple", "--foo": "100%"}
+          const boxStyle = {fontSize:"24px"}
+          const test = <div style={style} className={button({size:"sm"})}/>
+          h.div.style(boxStyle)`,
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual(
+      [
+        "no-static-styles",
+        "no-static-styles",
+        "no-unknown-classes",
+        "no-unknown-classes",
+        "use-tokens",
+        "use-tokens",
+        "use-tokens",
+      ].map((rule) => `recipe.tsx @dahaleez/design(${rule})`)
+    )
+    const messages = result.map((item) => item.message)
+    expect(messages).toContainEqual(expect.stringContaining("flex-missing"))
+    expect(messages).toContainEqual(expect.stringContaining("unknown-slot"))
+  })
+
+  it("defers ambiguous or incomplete automatic themes and checks raw values independently", async () => {
+    const result = await lintProject({
+      config: standalone(),
+      files: {
+        "a/app.css": css,
+        "a/tokens.css": tokens,
+        "a/global.css": css,
+        "a/view.ts": 'h.div.class("missing-utility")',
+        "b/app.css": '@import "tailwindcss"; @plugin "./plugin.js";',
+        "b/view.ts": 'h.div.class("missing-utility bg-red-500")',
+        "c/view.ts": 'h.div.class("missing-utility")',
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual([
+      "b/view.ts @dahaleez/design(use-tokens)",
+    ])
+  })
+
+  it("reports unsupported JS modules in explicitly configured CSS", async () => {
+    const result = await lintProject({
+      config: standalone('{tokens:{theme:"app.css"}}'),
+      files: {
+        "app.css": '@import "tailwindcss"; @config "./config.js";',
+        "page.tsx": '<div className="flex"/>',
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual([
+      "page.tsx @dahaleez/design(no-unknown-classes)",
+    ])
+    expect(result[0]?.message).toContain("JavaScript theme modules")
+  })
+
+  it("verifies variants even for approved family members and avoids duplicate inventory errors", async () => {
+    const result = await lintProject({
+      config: standalone('{tokens:{families:{bg:["brand"]}}}'),
+      files: {
+        "app.css": css,
+        "tokens.css": tokens,
+        "view.ts": 'h.div.class("hover:bg-brand hovr:bg-brand bg-unknown")',
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual([
+      "view.ts @dahaleez/design(no-unknown-classes)",
+      "view.ts @dahaleez/design(use-tokens)",
+    ])
+    expect(result.map((d) => d.message)).toContainEqual(
+      expect.stringContaining("hover:bg-brand")
+    )
+  })
+
+  it("can disable compilation without disabling other token checks", async () => {
+    const result = await lintProject({
+      config: standalone("{tokens:{theme:false}}"),
+      files: {
+        "app.css": css,
+        "tokens.css": tokens,
+        "view.ts": 'h.div.class("missing-utility p-[16px]")',
+      },
+    })
+    expect(findingsOf(result)).toStrictEqual([
+      "view.ts @dahaleez/design(use-tokens)",
+    ])
+    expect(result[0]?.message).not.toContain("p-2")
+  })
 })

@@ -94,7 +94,7 @@ const spreadProps = (context: Context, unknown: Unknown): Spread => {
 
 const chainedProps = (
   { context, unknown }: Reader,
-  element: ESTree.CallExpression,
+  element: ESTree.CallExpression | ESTree.MemberExpression,
   props: Props,
   spread: Spread
 ): ReadonlyArray<Prop> => {
@@ -134,7 +134,10 @@ const chainedProps = (
 /** Repeated builder methods can each apply styles. JSX and object properties use the last explicit value. */
 export const contractProps = (
   context: Context,
-  element: ESTree.JSXOpeningElement | ESTree.CallExpression,
+  element:
+    | ESTree.JSXOpeningElement
+    | ESTree.CallExpression
+    | ESTree.MemberExpression,
   unknown: Unknown
 ): ReadonlyArray<Prop> => {
   const props: Props = new Map()
@@ -150,11 +153,13 @@ export const contractProps = (
       }
     }
   } else {
-    for (const [index, arg] of element.arguments.entries()) {
-      if (index === 0 && arg.type === "Identifier" && arg.name === "h") {
-        continue
+    if (element.type === "CallExpression") {
+      for (const [index, arg] of element.arguments.entries()) {
+        if (index === 0 && arg.type === "Identifier" && arg.name === "h") {
+          continue
+        }
+        spread(props, arg, arg)
       }
-      spread(props, arg, arg)
     }
     methods = chainedProps({ context, unknown }, element, props, spread)
   }

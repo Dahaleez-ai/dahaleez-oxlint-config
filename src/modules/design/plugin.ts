@@ -22,9 +22,11 @@ import { maxBlur } from "./rules/max-blur.ts"
 import { minHitArea } from "./rules/min-hit-area.ts"
 import { noForcedScrollbars } from "./rules/no-forced-scrollbars.ts"
 import { noIconGlyphs } from "./rules/no-icon-glyphs.ts"
+import { noRawSvgColors } from "./rules/no-raw-svg-colors.ts"
 import { noStaticStyles } from "./rules/no-static-styles.ts"
 import { noStaticViewportHeight } from "./rules/no-static-viewport-height.ts"
 import { noStretchedSticky } from "./rules/no-stretched-sticky.ts"
+import { noUnknownClasses } from "./rules/no-unknown-classes.ts"
 import { noViewportWidth } from "./rules/no-viewport-width.ts"
 import { overlayLifetime } from "./rules/overlay-lifetime.ts"
 import { pointerCursor } from "./rules/pointer-cursor.ts"
@@ -40,6 +42,7 @@ import { requireImageFit } from "./rules/require-image-fit.ts"
 import { requireMotionPreference } from "./rules/require-motion-preference.ts"
 import { requireParent } from "./rules/require-parent.ts"
 import { requireParts } from "./rules/require-parts.ts"
+import { requireReadableClasses } from "./rules/require-readable-classes.ts"
 import { requireScrollPadding } from "./rules/require-scroll-padding.ts"
 import { requireVariableFallback } from "./rules/require-variable-fallback.ts"
 import { requireVisibleFocus } from "./rules/require-visible-focus.ts"
@@ -70,9 +73,11 @@ const rules: RulesOf<typeof designManifest> = {
   "min-hit-area": minHitArea,
   "no-forced-scrollbars": noForcedScrollbars,
   "no-icon-glyphs": noIconGlyphs,
+  "no-raw-svg-colors": noRawSvgColors,
   "no-static-styles": noStaticStyles,
   "no-static-viewport-height": noStaticViewportHeight,
   "no-stretched-sticky": noStretchedSticky,
+  "no-unknown-classes": noUnknownClasses,
   "no-viewport-width": noViewportWidth,
   "overlay-lifetime": overlayLifetime,
   "pointer-cursor": pointerCursor,
@@ -88,6 +93,7 @@ const rules: RulesOf<typeof designManifest> = {
   "require-motion-preference": requireMotionPreference,
   "require-parent": requireParent,
   "require-parts": requireParts,
+  "require-readable-classes": requireReadableClasses,
   "require-scroll-padding": requireScrollPadding,
   "require-variable-fallback": requireVariableFallback,
   "require-visible-focus": requireVisibleFocus,

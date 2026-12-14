@@ -88,8 +88,8 @@ exact replacement utilities, component imports and variants, follow the
 
 - 413 rules with `typescript()`, 551 with `react()` and 478 with `effect()`,
   counted with every library module on.
-- `design()` enables 48 checks, including two shared with React. The package
-  ships 189 custom rules. Project-specific checks use the contracts and
+- `design()` enables 51 checks, including two shared with React. The package
+  ships 198 custom rules. Project-specific checks use the contracts and
   token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
 - The base presets turn off a few rules in test files, config files,
