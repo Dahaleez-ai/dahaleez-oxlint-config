@@ -8,6 +8,9 @@ const errors = [{ messageId: "noArraySort" }]
 ruleTester("ts").run("no-array-sort", noArraySort, {
   valid: [
     {
+      code: "export const adapter = <T extends { sort: () => string }>(obj: T) => obj.sort()",
+    },
+    {
       code: `import * as Arr from "effect/Array"
        import * as Order from "effect/Order"
        export const first = Arr.sort([2, 1], Order.Number)
@@ -24,6 +27,10 @@ ruleTester("ts").run("no-array-sort", noArraySort, {
     },
   ].map((test) => ({ ...test, filename })),
   invalid: [
+    { code: "export const mutate = <T extends number[]>(xs: T) => xs.sort()" },
+    {
+      code: 'export const mutate = <T extends number[] | string[]>(xs: T) => xs["sort"]()',
+    },
     {
       code: "export const sorted = (rows: Array<number>) => rows.sort((a, b) => a - b)",
     },

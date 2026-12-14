@@ -4,7 +4,7 @@
 
 | Module | Entry | On when | Rules |
 | --- | --- | --- | --- |
-| [`@dahaleez/typescript`](rules/typescript.md) | `typescript()` | always on via `typescript()`, `react()` and `effect()` | 36 |
+| [`@dahaleez/typescript`](rules/typescript.md) | `typescript()` | always on via `typescript()`, `react()` and `effect()` | 37 |
 | [`@dahaleez/vitest`](rules/vitest.md) | `typescript()` | auto-enabled when `vitest` or `@effect/vitest` is a dependency | 41 |
 | [`@dahaleez/react`](rules/react.md) | `react()` | always on via `react()` | 17 |
 | [`@dahaleez/use-effect`](rules/use-effect.md) | `react()` | always on via `react()` | 9 |

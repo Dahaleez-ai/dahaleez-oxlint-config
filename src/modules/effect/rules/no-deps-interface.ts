@@ -128,11 +128,12 @@ export const noDepsInterface: Rule = defineRule({
     const checkParams = (
       fn: ESTree.Function | ESTree.ArrowFunctionExpression
     ): void => {
+      const names = imported
       for (const param of fn.params) {
         const type = parameterType(param)
         const bag = (type === undefined ? [] : referencedTypes(type)).find(
           (name) =>
-            imported.has(rootName(name) ?? "") &&
+            names.has(rootName(name) ?? "") &&
             DEPS_BAG.test(lastName(name) ?? "")
         )
         if (bag !== undefined) {

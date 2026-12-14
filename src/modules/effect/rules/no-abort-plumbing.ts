@@ -143,7 +143,8 @@ const threadsSignal = (
       return true
     }
     if (isSignature(parent)) {
-      const typesParameter = parent.params.some((param) => param === child)
+      const candidate = child
+      const typesParameter = parent.params.some((param) => param === candidate)
       return (
         (typesParameter || parent.returnType === child) &&
         !receivesEffectSignal(context, parent)

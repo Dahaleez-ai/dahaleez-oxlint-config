@@ -86,14 +86,24 @@ exact replacement utilities, component imports and variants, follow the
 
 ## Rules
 
-- 415 rules with `typescript()`, 553 with `react()` and 480 with `effect()`,
+- 433 rules with `typescript()`, 571 with `react()` and 498 with `effect()`,
   counted with every library module on.
 - `design()` enables 54 checks, including two shared with React. The package
-  ships 203 custom rules. Project-specific checks use the contracts and
+  ships 204 custom rules. Project-specific checks use the contracts and
   token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
 - The base presets turn off a few rules in test files, config files,
   `.d.ts` files and JavaScript files, where those rules do not fit.
+
+The three base presets require function properties for callbacks so
+`strictFunctionTypes` can check their parameter types. Declaration files may retain method overloads. When a loop schedules
+work that reads a changing variable, capture its value for that iteration.
+This check also flags synchronous closures that read a reassigned variable.
+
+Use the result of `toReversed()` or `toSorted()` for a reordered copy on
+ES2023 runtimes. The rules allow Effect’s immutable array helpers. With
+types, they distinguish arrays, tuples and array-constrained parameters
+from custom methods. Without types, they fall back to the method name.
 
 The full list, with what each rule reports, is in
 [docs/README.md](docs/README.md).

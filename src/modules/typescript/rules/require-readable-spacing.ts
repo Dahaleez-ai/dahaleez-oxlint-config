@@ -123,6 +123,7 @@ export const requireReadableSpacing: Rule = defineRule({
         return
       }
       const { body } = node
+      const lineBreak = newline
       for (let index = 1; index < body.length; index++) {
         const previous = body[index - 1]
         const next = body[index]
@@ -140,7 +141,7 @@ export const requireReadableSpacing: Rule = defineRule({
             node: next,
             messageId: "spacing",
             fix: (fixer) =>
-              fixer.insertTextAfterRange([offset, offset], newline),
+              fixer.insertTextAfterRange([offset, offset], lineBreak),
           })
         }
       }

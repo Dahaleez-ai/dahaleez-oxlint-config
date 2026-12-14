@@ -47,10 +47,11 @@ const isLayerConstructorBody = (
       : fn
   for (;;) {
     const parent: ESTree.Node = value.parent
+    const candidate = value
     if (parent.type !== "MemberExpression" || parent.object !== value) {
       return (
         parent.type === "CallExpression" &&
-        parent.arguments.some((argument) => argument === value) &&
+        parent.arguments.some((argument) => argument === candidate) &&
         isLayerConstructorCall(context, parent)
       )
     }

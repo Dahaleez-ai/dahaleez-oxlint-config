@@ -168,7 +168,7 @@ export const noBareToast: Rule = defineRule({
     let callees: ReadonlySet<string> = new Set()
     return {
       before() {
-        callees = new Set(stringListOption(context, "callees") ?? [])
+        callees = new Set(stringListOption(context, "callees"))
         const { text } = context.sourceCode
         return (
           text.includes("toast") ||
