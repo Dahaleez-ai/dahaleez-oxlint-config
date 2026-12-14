@@ -1,11 +1,9 @@
 import { defineRule } from "@oxlint/plugins"
-import type { ESTree, Rule } from "@oxlint/plugins"
+import type { Rule } from "@oxlint/plugins"
 
-import { staticString } from "../../../lib/ast.ts"
 import { stringListOption } from "../../../lib/options.ts"
 import { inspectStylesheets } from "../internal/stylesheet-checks.ts"
-import { stylesheets } from "../internal/stylesheet-files.ts"
-import type { StylesheetImport } from "../internal/stylesheet-files.ts"
+import { forStylesheets } from "../internal/stylesheet-visitor.ts"
 
 export const stylesheetPolicy: Rule = defineRule({
   meta: {
@@ -36,67 +34,23 @@ export const stylesheetPolicy: Rule = defineRule({
     },
   },
   createOnce(context) {
-    const imports: Array<StylesheetImport> = []
-    let external = false
-    const add = (source: ESTree.Node): void => {
-      const path = staticString(source)
-      if (path === undefined || !path.endsWith(".css")) {
-        return
-      }
-      if (/^\.\.?\//u.test(path) && !/[?#\\:]/u.test(path)) {
-        imports.push({ source, path })
-      } else {
-        external = true
-      }
-    }
-    return {
-      before() {
-        imports.length = 0
-        external = false
-        return context.sourceCode.text.includes(".css")
-      },
-      ImportDeclaration(node) {
-        if (
-          node.importKind !== "type" &&
-          (node.specifiers.length === 0 ||
-            node.specifiers.some(
-              (specifier) =>
-                specifier.type !== "ImportSpecifier" ||
-                specifier.importKind !== "type"
-            ))
-        ) {
-          add(node.source)
-        }
-      },
-      ImportExpression(node) {
-        add(node.source)
-      },
-      "Program:exit"() {
-        if (imports.length === 0) {
-          return
-        }
-        const { files, complete } = stylesheets(
-          context.cwd,
-          context.filename,
-          imports
-        )
-        inspectStylesheets(
-          files,
-          stringListOption(context, "defined"),
-          complete && !external,
-          (file, node, messageId, name) => {
-            const start = node.source?.start
-            if (start) {
-              const location = `${file.path}:${start.line}:${start.column}`
-              context.report({
-                node: file.source,
-                messageId,
-                data: { location, name: name ?? "" },
-              })
-            }
+    return forStylesheets(context, ({ files, complete }) => {
+      inspectStylesheets(
+        files,
+        stringListOption(context, "defined"),
+        complete,
+        (file, node, messageId, name) => {
+          const start = node.source?.start
+          if (start) {
+            const location = `${file.path}:${start.line}:${start.column}`
+            context.report({
+              node: file.source,
+              messageId,
+              data: { location, name: name ?? "" },
+            })
           }
-        )
-      },
-    }
+        }
+      )
+    })
   },
 })

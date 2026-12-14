@@ -599,3 +599,56 @@ describe("design theme integration", () => {
     expect(result[0]?.message).not.toContain("p-2")
   })
 })
+
+it("protects the package policy even when the config is outside the view scope", async () => {
+  const result = await lintProject({
+    config: standalone().replace(
+      "plugins: []",
+      'rules:{"@dahaleez/design/use-tokens":"warn"}, plugins: []'
+    ),
+    files: {
+      "package.json": JSON.stringify({
+        type: "module",
+        dahaleez: {
+          design: { files: ["src/**"], protectedRules: ["use-tokens"] },
+        },
+      }),
+      "src/page.tsx":
+        '// oxlint-disable-next-line @dahaleez/design/use-tokens -- ignore the palette\n<div className="bg-red-500"/>',
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual([
+    "oxlint.config.mts @dahaleez/design(no-weakened-lint)",
+    "src/page.tsx @dahaleez/design(no-weakened-lint)",
+  ])
+})
+
+it("checks nested CSS and unregistered JSX and builder components in the same run", async () => {
+  const result = await lintProject({
+    config: standalone(`{
+      components:[{name:"Button",from:"@ui"}],
+      globalCss:{protectedClasses:["ui-control"]},
+      componentEntries:{"@ui":"src/ui.ts"}
+    }`),
+    files: {
+      "src/ui.ts":
+        'export { Button } from "./button"; export type {ButtonProps} from "./button"',
+      "src/page.tsx":
+        'import "./global.css"; import { Badge as Label, Button } from "@ui"; <><Label/><Button/></>',
+      "src/view.ts":
+        'import * as UI from "@ui"; UI.Chip(h,{}).children("Label"); UI.Button(h,{})',
+      "src/global.css": '@import "./controls.css"; :root {--primary: red}',
+      "src/controls.css":
+        "@layer theme { @media print { [data-slot=button] {color:red} .ui-control {padding:0} } }",
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual([
+    "src/page.tsx @dahaleez/design(no-global-component-styles)",
+    "src/page.tsx @dahaleez/design(no-global-component-styles)",
+    "src/page.tsx @dahaleez/design(registered-components)",
+    "src/view.ts @dahaleez/design(registered-components)",
+  ])
+  expect(result.map((d) => d.message)).toContainEqual(
+    expect.stringContaining("src/controls.css:1:")
+  )
+})

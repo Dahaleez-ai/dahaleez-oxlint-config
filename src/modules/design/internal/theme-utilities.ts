@@ -25,7 +25,7 @@ import {
 import { contractValue } from "./contract-values.ts"
 import { forPresentation, presentationValues } from "./presentation.ts"
 import { recipeClasses } from "./readable-class.ts"
-import { readStylesheet } from "./stylesheet-files.ts"
+import { readBoundedFile } from "./stylesheet-files.ts"
 import type { Candidate, inspectTheme, Match } from "./theme-worker.ts"
 import { incomplete, tokenKind } from "./token-kinds.ts"
 import { utility } from "./utilities.ts"
@@ -66,7 +66,7 @@ const isEntry = (path: string): boolean => {
     return false
   }
   try {
-    const text = readStylesheet(path, 256 * 1024)?.toString("utf8") ?? ""
+    const text = readBoundedFile(path, 256 * 1024)?.toString("utf8") ?? ""
     return /@import\s+(?:url\(\s*)?["']tailwindcss(?:\/(?:index|theme|utilities)(?:\.css)?)?["']/u.test(
       text.replaceAll(/\/\*[\s\S]*?\*\//gu, "")
     )

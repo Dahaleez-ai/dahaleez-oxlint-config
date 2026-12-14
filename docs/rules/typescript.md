@@ -37,6 +37,8 @@ In `typescript()`: always on via `typescript()`, `react()` and `effect()`.
 | [`no-unsafe-dictionary-type`](#dahaleeztypescriptno-unsafe-dictionary-type) | Disallow dictionaries of `unknown`, `any`, `object` or `{}`, whatever their keys: `Record<K, unknown>`, `{ [key: string]: any }`, mapped types, and generic aliases instantiated into one. Generic constraints are allowed. |
 | [`no-useless-template-literal`](#dahaleeztypescriptno-useless-template-literal) | Disallow an untagged template literal with no interpolation whose text a plain string holds as written. |
 | [`no-widen-then-assert`](#dahaleeztypescriptno-widen-then-assert) | Disallow widening a known value to `unknown`, `object` or an open record in a `const`, then asserting that binding back to a narrower type. |
+| [`prefer-temporal`](#dahaleeztypescriptprefer-temporal) | Prefer Temporal for native Date construction, parsing, calendar arithmetic and type annotations. |
+| [`prefer-temporal-over-libraries`](#dahaleeztypescriptprefer-temporal-over-libraries) | Prefer Temporal over runtime imports of date and time libraries. |
 | [`require-readable-spacing`](#dahaleeztypescriptrequire-readable-spacing) | Require a blank line after imports, around top-level definitions and control flow, and before a return or throw that follows other statements. |
 | [`require-suppression-reason`](#dahaleeztypescriptrequire-suppression-reason) | Require every `oxlint-disable*` and `eslint-disable*` directive to name its rules and give a `-- reason`, and every `@ts-expect-error` to carry a description. |
 | [`typed-uninitialized-let`](#dahaleeztypescripttyped-uninitialized-let) | Require a type annotation on a `let` declared without an initializer, which TypeScript otherwise types from every later assignment. |
@@ -362,6 +364,65 @@ Disallow widening a known value to `unknown`, `object` or an open record in a `c
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/typescript/prefer-temporal`
+
+Prefer Temporal for native Date construction, parsing, calendar arithmetic and type annotations.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allowDateNow": {
+        "type": "boolean"
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/typescript/prefer-temporal-over-libraries`
+
+Prefer Temporal over runtime imports of date and time libraries.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allow": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "libraries": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/typescript/require-readable-spacing`
 

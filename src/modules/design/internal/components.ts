@@ -276,3 +276,26 @@ export const componentUses = (
   includeAliases(context, uses)
   return uses
 }
+
+export const registeredNames = (
+  components: ReadonlyArray<ComponentContract>,
+  from: string
+): Set<string> => {
+  const names = new Set<string>()
+  for (const item of components) {
+    const references = [
+      item,
+      item.parent,
+      item.dialogTitle,
+      item.loadingPlaceholder,
+      ...(item.requiredParts ?? []),
+      ...(item.replaces ?? []),
+    ]
+    for (const ref of references) {
+      if (typeof ref === "object" && ref.from === from) {
+        names.add(ref.name)
+      }
+    }
+  }
+  return names
+}

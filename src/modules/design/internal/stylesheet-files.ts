@@ -13,17 +13,17 @@ import type { Context, ESTree } from "@oxlint/plugins"
 import { parse } from "postcss"
 import type { ChildNode } from "postcss"
 
-export interface StylesheetImport {
-  readonly source: ESTree.Node
+export interface StylesheetImport<T = ESTree.Node> {
+  readonly source: T
   readonly path: string
 }
 
-export interface Stylesheet extends StylesheetImport {
+export interface Stylesheet<T = ESTree.Node> extends StylesheetImport<T> {
   readonly nodes: ReadonlyArray<ChildNode>
 }
 
-interface Stylesheets {
-  readonly files: ReadonlyArray<Stylesheet>
+export interface Stylesheets<T = ESTree.Node> {
+  readonly files: ReadonlyArray<Stylesheet<T>>
   readonly complete: boolean
 }
 
@@ -42,7 +42,7 @@ const local = (root: string, path: string): boolean => {
   )
 }
 
-export const readStylesheet = (
+export const readBoundedFile = (
   path: string,
   remaining: number
 ): Buffer | undefined => {
@@ -106,10 +106,10 @@ const cssImport = (params: string): string | undefined => {
     : undefined
 }
 
-const enqueueImports = (
+const enqueueImports = <T>(
   nodes: ReadonlyArray<ChildNode>,
-  origin: StylesheetImport,
-  pending: Array<StylesheetImport>
+  origin: StylesheetImport<T>,
+  pending: Array<StylesheetImport<T>>
 ): boolean => {
   let complete = true
   for (const node of nodes) {
@@ -135,12 +135,12 @@ const enqueueImports = (
 }
 
 /** Read a fresh, bounded graph per linted module. Unreadable imports leave token definitions open. */
-export const stylesheets = (
+export const stylesheets = <T>(
   cwd: string,
   filename: string,
-  imports: ReadonlyArray<StylesheetImport>
-): Stylesheets => {
-  const files: Array<Stylesheet> = []
+  imports: ReadonlyArray<StylesheetImport<T>>
+): Stylesheets<T> => {
+  const files: Array<Stylesheet<T>> = []
   const seen = new Set<string>()
   let remaining = MAX_TOTAL_BYTES
   let complete = imports.length <= MAX_FILES
@@ -170,7 +170,7 @@ export const stylesheets = (
         continue
       }
       seen.add(canonical)
-      const css = readStylesheet(canonical, remaining)
+      const css = readBoundedFile(canonical, remaining)
       if (!css) {
         complete = false
         continue

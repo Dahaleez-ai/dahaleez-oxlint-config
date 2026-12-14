@@ -138,3 +138,26 @@ describe("effect()", () => {
     ])
   })
 })
+
+it("keeps clock advice with Effect and uses Temporal inside promise zones", async () => {
+  const now =
+    'import { Effect } from "effect"\nexport const current = Effect.sync(() => new Date())\n'
+  const result = await lintProject({
+    config: CONFIG,
+    files: {
+      "src/core.ts": now,
+      "src/routes/date.ts": now,
+      "src/birthday.ts": 'export const date = new Date("2026-12-01")',
+    },
+  })
+  expect(
+    findingsOf(result).filter(
+      (line) =>
+        line.includes("prefer-temporal") || line.includes("no-raw-globals")
+    )
+  ).toStrictEqual([
+    "src/birthday.ts @dahaleez/typescript(prefer-temporal)",
+    "src/core.ts @dahaleez/effect(no-raw-globals)",
+    "src/routes/date.ts @dahaleez/typescript(prefer-temporal)",
+  ])
+})

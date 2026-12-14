@@ -2,6 +2,7 @@ import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
 import { unwrapChain } from "../../../lib/ast.ts"
+import { temporalPrograms, builtinDate } from "../../../lib/date-checks.ts"
 import { isUnshadowedGlobal } from "../../../lib/scope.ts"
 
 /** Globals `unicorn/no-instanceof-builtins` and `unicorn/no-instanceof-array` already report. */
@@ -40,6 +41,12 @@ export const noInstanceof: Rule = defineRule({
           return
         }
         const right = unwrapChain(node.right)
+        if (
+          temporalPrograms.has(context.sourceCode.ast) &&
+          builtinDate(context, right)
+        ) {
+          return
+        }
         if (right.type === "Identifier" && isErrorClassName(right.name)) {
           return
         }

@@ -86,10 +86,10 @@ exact replacement utilities, component imports and variants, follow the
 
 ## Rules
 
-- 413 rules with `typescript()`, 551 with `react()` and 478 with `effect()`,
+- 415 rules with `typescript()`, 553 with `react()` and 480 with `effect()`,
   counted with every library module on.
-- `design()` enables 51 checks, including two shared with React. The package
-  ships 198 custom rules. Project-specific checks use the contracts and
+- `design()` enables 54 checks, including two shared with React. The package
+  ships 203 custom rules. Project-specific checks use the contracts and
   token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
 - The base presets turn off a few rules in test files, config files,
@@ -158,6 +158,37 @@ effect({
   promiseZones: ["src/routes/**"],
 })
 ```
+
+### Dates and time
+
+`typescript()`, `react()` and `effect()` enable two date rules as errors.
+Use `Temporal.PlainDate.from("2026-12-01")` for a calendar date and
+`Temporal.Instant.from(value)` for an offset timestamp. Choose a polyfill
+when your target runtime lacks Temporal. The rules do not install one or
+rewrite dates automatically.
+
+- `prefer-temporal` reports native Date construction, calls, parsing,
+  UTC construction, type references and `instanceof Date`. It permits
+  `new Date(instant.epochMilliseconds)` for legacy boundaries and allows
+  `Date.now()` by default. Set `allowDateNow: false` to check that call.
+  In Effect files the active clock rule still recommends `Clock` or
+  `DateTime` for time reads so tests can control time.
+- `prefer-temporal-over-libraries` checks runtime imports, re-exports,
+  dynamic imports and global `require` calls, including subpaths of
+  `moment`, `moment-timezone`, `dayjs`, `date-fns`, `date-fns-tz`,
+  `@date-fns/*`, `luxon`, `spacetime` and `timeago.js`. Type-only imports
+  are allowed. Use `libraries` to replace this list or `allow` for exceptions.
+
+```ts
+const rules = {
+  "@dahaleez/typescript/prefer-temporal": ["error", { allowDateNow: false }],
+  "@dahaleez/typescript/prefer-temporal-over-libraries": ["error", { allow: ["date-fns/locale"] }],
+}
+```
+
+For optional checks against a trusted Git baseline, see
+[Protect the lint configuration](docs/design.md#protect-the-lint-configuration).
+
 
 ### Function complexity
 

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { isDeepStrictEqual } from "node:util"
 
 import type { DesignOptions, DesignTokens } from "../../../entries/design.ts"
 import { isPlainObject } from "../../../lib/decode.ts"
@@ -9,6 +10,8 @@ import type { ComponentContract } from "./components.ts"
 
 interface ProjectPolicy {
   readonly components?: ReadonlyArray<ComponentContract>
+  readonly componentEntries?: Readonly<Record<string, string>>
+  readonly globalCss?: NonNullable<DesignOptions["globalCss"]>
   readonly publicModules?: ReadonlyArray<string>
   readonly protectedRules?: ReadonlyArray<string>
   readonly files?: ReadonlyArray<string>
@@ -104,6 +107,26 @@ const tokens: Validator = (value) =>
 const contracts: Validator = (value) =>
   Array.isArray(value) && value.every((item: unknown) => isContract(item))
 
+const componentEntries: Validator = (value) =>
+  isPlainObject(value) &&
+  Object.entries(value).every(
+    ([from, path]: [string, unknown]) =>
+      from.length > 0 && typeof path === "string" && path.length > 0
+  )
+const cssFiles: Validator = (value) =>
+  list(value) && value.every((file) => file.endsWith(".css"))
+const globalCss: Validator = (value) =>
+  validateFields<NonNullable<DesignOptions["globalCss"]>>(
+    value,
+    {
+      entries: cssFiles,
+      allowFiles: cssFiles,
+      protectedClasses: list,
+      protectedAttributes: list,
+    },
+    "design.globalCss"
+  )
+
 export const validateOptions = (options: DesignOptions): void => {
   if (
     !validateFields<DesignOptions>(
@@ -132,6 +155,8 @@ export const validateOptions = (options: DesignOptions): void => {
             "design.classes"
           ),
         components: contracts,
+        componentEntries,
+        globalCss,
         publicModules: list,
         restrictApplicationStyling: flag,
         motion: (value) =>
@@ -168,6 +193,8 @@ const isPolicy = (input: unknown): input is ProjectPolicy =>
     input,
     {
       components: contracts,
+      componentEntries,
+      globalCss,
       publicModules: list,
       protectedRules: ruleNames,
       files: list,
@@ -222,30 +249,60 @@ export const mergeComponents = (
   return [...merged.values()]
 }
 
+const checkProtectedContracts = (
+  policy: ProjectPolicy,
+  options: DesignOptions
+): void => {
+  if (policy.protectedRules?.includes("component-contracts") === true) {
+    for (const override of options.components ?? []) {
+      const original = policy.components?.find(
+        (item) => item.name === override.name && item.from === override.from
+      )
+      if (original && !isDeepStrictEqual(original, override)) {
+        throw new TypeError(
+          `Cannot replace the protected component contract for ${override.name}.`
+        )
+      }
+    }
+  }
+}
+
 export const checkScope = (
   policy: ProjectPolicy,
-  options: {
-    readonly files?: ReadonlyArray<string>
-    readonly excludeFiles?: ReadonlyArray<string>
-    readonly off?: ReadonlyArray<string>
-  }
+  options: DesignOptions
 ): void => {
-  for (const field of ["files", "excludeFiles"] as const) {
-    const locked = policy[field]
+  for (const field of [
+    "files",
+    "excludeFiles",
+    "publicModules",
+    "componentEntries",
+    "globalCss",
+  ] as const) {
     if (
-      locked !== undefined &&
+      policy[field] !== undefined &&
       options[field] !== undefined &&
-      JSON.stringify(locked) !== JSON.stringify(options[field])
+      !isDeepStrictEqual(policy[field], options[field])
     ) {
       throw new TypeError(
-        `The design preset must match the ${
-          field
-        } scope declared in package.json.`
+        `The design preset must match the ${field} scope or policy declared in package.json.`
       )
     }
   }
+  if (!policy.protectedRules || policy.protectedRules.length === 0) {
+    return
+  }
+  if (
+    ((options.excludeFiles?.length ?? 0) > 0 &&
+      policy.excludeFiles === undefined) ||
+    (options.files !== undefined && policy.files === undefined)
+  ) {
+    throw new TypeError(
+      "Declare the complete file scope for protected rules in package.json."
+    )
+  }
+  checkProtectedContracts(policy, options)
   for (const name of options.off ?? []) {
-    if (policy.protectedRules?.includes(name) === true) {
+    if (name === "no-weakened-lint" || policy.protectedRules.includes(name)) {
       throw new TypeError(
         `Cannot disable protected design rule ${name} in this package.`
       )

@@ -21,6 +21,7 @@ import { loadingPlaceholder } from "./rules/loading-placeholder.ts"
 import { maxBlur } from "./rules/max-blur.ts"
 import { minHitArea } from "./rules/min-hit-area.ts"
 import { noForcedScrollbars } from "./rules/no-forced-scrollbars.ts"
+import { noGlobalComponentStyles } from "./rules/no-global-component-styles.ts"
 import { noIconGlyphs } from "./rules/no-icon-glyphs.ts"
 import { noRawSvgColors } from "./rules/no-raw-svg-colors.ts"
 import { noStaticStyles } from "./rules/no-static-styles.ts"
@@ -28,10 +29,12 @@ import { noStaticViewportHeight } from "./rules/no-static-viewport-height.ts"
 import { noStretchedSticky } from "./rules/no-stretched-sticky.ts"
 import { noUnknownClasses } from "./rules/no-unknown-classes.ts"
 import { noViewportWidth } from "./rules/no-viewport-width.ts"
+import { noWeakenedLint } from "./rules/no-weakened-lint.ts"
 import { overlayLifetime } from "./rules/overlay-lifetime.ts"
 import { pointerCursor } from "./rules/pointer-cursor.ts"
 import { preferAutoFill } from "./rules/prefer-auto-fill.ts"
 import { preferMinSize } from "./rules/prefer-min-size.ts"
+import { registeredComponents } from "./rules/registered-components.ts"
 import { requireBackgroundFallback } from "./rules/require-background-fallback.ts"
 import { requireBackgroundRepeat } from "./rules/require-background-repeat.ts"
 import { requireCustomScrollbar } from "./rules/require-custom-scrollbar.ts"
@@ -72,6 +75,7 @@ const rules: RulesOf<typeof designManifest> = {
   "max-blur": maxBlur,
   "min-hit-area": minHitArea,
   "no-forced-scrollbars": noForcedScrollbars,
+  "no-global-component-styles": noGlobalComponentStyles,
   "no-icon-glyphs": noIconGlyphs,
   "no-raw-svg-colors": noRawSvgColors,
   "no-static-styles": noStaticStyles,
@@ -79,10 +83,12 @@ const rules: RulesOf<typeof designManifest> = {
   "no-stretched-sticky": noStretchedSticky,
   "no-unknown-classes": noUnknownClasses,
   "no-viewport-width": noViewportWidth,
+  "no-weakened-lint": noWeakenedLint,
   "overlay-lifetime": overlayLifetime,
   "pointer-cursor": pointerCursor,
   "prefer-auto-fill": preferAutoFill,
   "prefer-min-size": preferMinSize,
+  "registered-components": registeredComponents,
   "require-background-fallback": requireBackgroundFallback,
   "require-background-repeat": requireBackgroundRepeat,
   "require-custom-scrollbar": requireCustomScrollbar,

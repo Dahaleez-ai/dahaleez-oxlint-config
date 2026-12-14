@@ -1,8 +1,12 @@
 import { fileURLToPath } from "node:url"
 
 import { composeModules } from "../lib/compose.ts"
+import { checkLintBaseline } from "../lib/lint-baseline.ts"
 import type { ModuleManifest, OxlintConfig, RuleMap } from "../lib/types.ts"
+import { checkComponentEntries } from "../modules/design/internal/component-entries.ts"
 import type { ComponentContract } from "../modules/design/internal/components.ts"
+import { checkGlobalEntries } from "../modules/design/internal/global-css.ts"
+import type { GlobalCss } from "../modules/design/internal/global-css.ts"
 import {
   checkScope,
   mergeComponents,
@@ -44,6 +48,8 @@ export interface DesignOptions {
     readonly allowComponentSpreads?: boolean
   }
   readonly components?: ReadonlyArray<ComponentContract>
+  readonly globalCss?: GlobalCss
+  readonly componentEntries?: Readonly<Record<string, string>>
   readonly publicModules?: ReadonlyArray<string>
   readonly restrictApplicationStyling?: boolean
   readonly motion?: { readonly maxDurationMs?: number }
@@ -168,23 +174,80 @@ const configure = (
   }
 }
 
-/** Add design checks without changing the host preset's plugins, environment or type checking. */
-export const design = (options: DesignOptions = {}): OxlintConfig => {
-  validateOptions(options)
-  const policy = projectPolicy()
-  checkScope(policy, options)
-  const { jsPlugins, rules } = composeModules(DESIGN_MODULES, {})
-  configure(
-    options,
-    mergeComponents(policy.components ?? [], options.components ?? []),
-    rules
-  )
-  const publicModules = options.publicModules ?? policy.publicModules
-  if (publicModules !== undefined) {
+const configureOwnership = (
+  options: DesignOptions,
+  components: ReadonlyArray<ComponentContract>,
+  rules: RuleMap
+): void => {
+  const entries = options.componentEntries ?? {}
+  const publicModules = [
+    ...new Set([...(options.publicModules ?? []), ...Object.keys(entries)]),
+  ]
+  if (publicModules.length) {
     rules["@dahaleez/design/component-boundaries"] = [
       "error",
       { publicModules },
     ]
+    rules["@dahaleez/design/registered-components"] = [
+      "error",
+      { publicModules, components },
+    ]
+    if (
+      options.off?.includes("registered-components") !== true &&
+      options.componentEntries
+    ) {
+      checkComponentEntries(process.cwd(), entries, components)
+    }
+  }
+  if (
+    options.globalCss &&
+    options.off?.includes("no-global-component-styles") !== true
+  ) {
+    const { entries: css, ...settings } = options.globalCss
+    if (css && css.length > 0) {
+      checkGlobalEntries(process.cwd(), options.globalCss)
+    }
+    rules["@dahaleez/design/no-global-component-styles"] = ["error", settings]
+  }
+}
+
+/** Add design checks without changing the host preset's plugins, environment or type checking. */
+export const design = (options: DesignOptions = {}): OxlintConfig => {
+  checkLintBaseline(process.cwd(), process.env["DAHALEEZ_LINT_BASE"])
+  validateOptions(options)
+  const policy = projectPolicy()
+  checkScope(policy, options)
+  const { jsPlugins, rules } = composeModules(DESIGN_MODULES, {})
+  const components = mergeComponents(
+    policy.components ?? [],
+    options.components ?? []
+  )
+  configure(options, components, rules)
+  configureOwnership(
+    {
+      ...options,
+      ...policy,
+    },
+    components,
+    rules
+  )
+  const guard: RuleMap = {}
+  if (policy.protectedRules && policy.protectedRules.length > 0) {
+    const protectedRules = policy.protectedRules.map((name) =>
+      name === "require-static-classes" || name === "use-logical-classes"
+        ? `@dahaleez/tailwind/${name}`
+        : `@dahaleez/design/${name}`
+    )
+    guard["@dahaleez/design/no-weakened-lint"] = [
+      "error",
+      {
+        protectedRules: [
+          ...protectedRules,
+          "@dahaleez/design/no-weakened-lint",
+        ],
+      },
+    ]
+    delete rules["@dahaleez/design/no-weakened-lint"]
   }
   const files = options.files ?? policy.files
   const excludeFiles = options.excludeFiles ?? policy.excludeFiles
@@ -200,11 +263,12 @@ export const design = (options: DesignOptions = {}): OxlintConfig => {
     jsPlugins.push(fileURLToPath(tailwindManifest.plugin))
   }
   if (files === undefined && excludeFiles === undefined) {
-    return { jsPlugins, rules: { ...rules, ...shared } }
+    return { jsPlugins, rules: { ...rules, ...shared, ...guard } }
   }
   // why: A negative override would also disable React's own Tailwind rules outside this scope.
   return {
     jsPlugins,
+    rules: guard,
     overrides: [
       {
         files: [...(files ?? ["**/*"])],

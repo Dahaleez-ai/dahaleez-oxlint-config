@@ -24,6 +24,7 @@ In `design()`: enabled by design() unless excluded, with project contracts appli
 | [`max-blur`](#dahaleezdesignmax-blur) | Limit filter and backdrop blur to the project budget. |
 | [`min-hit-area`](#dahaleezdesignmin-hit-area) | Require a minimum target size for controls with explicit dimensions. |
 | [`no-forced-scrollbars`](#dahaleezdesignno-forced-scrollbars) | Prefer automatic overflow to forcing scrollbars on empty or short content. |
+| [`no-global-component-styles`](#dahaleezdesignno-global-component-styles) | Disallow global CSS overrides targeting component attributes and protected class names. |
 | [`no-icon-glyphs`](#dahaleezdesignno-icon-glyphs) | Use an icon component or descriptive text for icon-only controls. |
 | [`no-raw-svg-colors`](#dahaleezdesignno-raw-svg-colors) | Use currentColor or semantic color variables for SVG paint attributes. |
 | [`no-static-styles`](#dahaleezdesignno-static-styles) | Move inline styles and style tags to classes and pass runtime values through CSS custom properties. |
@@ -31,10 +32,12 @@ In `design()`: enabled by design() unless excluded, with project contracts appli
 | [`no-stretched-sticky`](#dahaleezdesignno-stretched-sticky) | Prevent a sticky grid item from stretching to the full height of its track. |
 | [`no-unknown-classes`](#dahaleezdesignno-unknown-classes) | Check complete class names and variants against the project's Tailwind CSS theme. |
 | [`no-viewport-width`](#dahaleezdesignno-viewport-width) | Avoid viewport-wide elements that can overflow a scrollable page. |
+| [`no-weakened-lint`](#dahaleezdesignno-weakened-lint) | Reject local suppressions and weakened Oxlint settings for protected design rules. |
 | [`overlay-lifetime`](#dahaleezdesignoverlay-lifetime) | Keep persistent overlays mounted while their open prop changes. |
 | [`pointer-cursor`](#dahaleezdesignpointer-cursor) | Require the configured cursor on enabled controls. |
 | [`prefer-auto-fill`](#dahaleezdesignprefer-auto-fill) | Prefer auto-fill over auto-fit when the project requires empty grid tracks to retain their space. |
 | [`prefer-min-size`](#dahaleezdesignprefer-min-size) | Allow text containers to grow beyond their fixed height or flex size. |
+| [`registered-components`](#dahaleezdesignregistered-components) | Require components used from public design modules to have a contract for their original export. |
 | [`require-background-fallback`](#dahaleezdesignrequire-background-fallback) | Require a fallback color behind a background image URL. |
 | [`require-background-repeat`](#dahaleezdesignrequire-background-repeat) | Declare whether a background image URL should repeat. |
 | [`require-custom-scrollbar`](#dahaleezdesignrequire-custom-scrollbar) | Use custom scroll areas only where a component contract requires them. |
@@ -3173,6 +3176,48 @@ Prefer automatic overflow to forcing scrollbars on empty or short content.
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/design/no-global-component-styles`
+
+Disallow global CSS overrides targeting component attributes and protected class names.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allowFiles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "protectedClasses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "protectedAttributes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+]
+```
+
 ## `@dahaleez/design/no-icon-glyphs`
 
 Use an icon component or descriptive text for icon-only controls.
@@ -3505,6 +3550,33 @@ Avoid viewport-wide elements that can overflow a scrollable page.
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/design/no-weakened-lint`
+
+Reject local suppressions and weakened Oxlint settings for protected design rules.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "protectedRules": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/design/overlay-lifetime`
 
@@ -4022,6 +4094,323 @@ Allow text containers to grow beyond their fixed height or flex size.
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/design/registered-components`
+
+Require components used from public design modules to have a contract for their original export.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "publicModules": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "discoverVariants": {
+              "type": "boolean"
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/design/require-background-fallback`
 

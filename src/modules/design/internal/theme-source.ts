@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
 import { parse } from "postcss"
 import { __unstable__loadDesignSystem as loadDesignSystem } from "tailwindcss"
 
-import { addSelectors, readStylesheet } from "./stylesheet-files.ts"
+import { addSelectors, readBoundedFile } from "./stylesheet-files.ts"
 
 export type Compiler = Awaited<ReturnType<typeof loadDesignSystem>>
 
@@ -83,7 +83,7 @@ const compile = async (root: string, entry: string): Promise<CompiledTheme> => {
       throw new Error("Too many theme imports.")
     }
     const time = stamp(path)
-    const bytes = readStylesheet(path, remaining)
+    const bytes = readBoundedFile(path, remaining)
     if (!bytes) {
       throw new Error("Theme exceeds the stylesheet read limit.")
     }

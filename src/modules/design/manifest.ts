@@ -20,6 +20,7 @@ export type DesignRule =
   | "max-blur"
   | "min-hit-area"
   | "no-forced-scrollbars"
+  | "no-global-component-styles"
   | "no-icon-glyphs"
   | "no-raw-svg-colors"
   | "no-static-styles"
@@ -27,10 +28,12 @@ export type DesignRule =
   | "no-stretched-sticky"
   | "no-unknown-classes"
   | "no-viewport-width"
+  | "no-weakened-lint"
   | "overlay-lifetime"
   | "pointer-cursor"
   | "prefer-auto-fill"
   | "prefer-min-size"
+  | "registered-components"
   | "require-background-fallback"
   | "require-background-repeat"
   | "require-custom-scrollbar"
@@ -76,6 +79,7 @@ export const designManifest: ModuleManifest<DesignRule> = defineManifest({
     "max-blur": {},
     "min-hit-area": {},
     "no-forced-scrollbars": {},
+    "no-global-component-styles": {},
     "no-icon-glyphs": {},
     "no-raw-svg-colors": {},
     "no-static-styles": {},
@@ -83,10 +87,12 @@ export const designManifest: ModuleManifest<DesignRule> = defineManifest({
     "no-stretched-sticky": {},
     "no-unknown-classes": {},
     "no-viewport-width": {},
+    "no-weakened-lint": {},
     "overlay-lifetime": {},
     "pointer-cursor": {},
     "prefer-auto-fill": {},
     "prefer-min-size": {},
+    "registered-components": {},
     "require-background-fallback": {},
     "require-background-repeat": {},
     "require-custom-scrollbar": {},

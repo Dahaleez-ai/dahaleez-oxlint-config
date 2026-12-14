@@ -1,6 +1,6 @@
 # Design checks for JSX and Effect UI
 
-`design()` enables 51 checks at error severity in your Oxlint config. It leaves the base
+`design()` enables 54 checks at error severity in your Oxlint config. It leaves the base
 preset's environment, library detection and type checking in place.
 No theme file, component catalog or Tailwind installation is required.
 
@@ -20,7 +20,7 @@ For Effect UI, import `effect` from `dahaleez-oxlint-config/effect` and use
 
 ## What runs by default
 
-The [49 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
+The [52 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
 are on. The latter keep their existing IDs so an element checked by React
 and design receives one finding per rule. No other linter or executable
 is needed. Rules that require project facts wait for those facts. For
@@ -265,13 +265,75 @@ from the working directory's package.json when Oxlint loads the config.
 }
 ```
 
-The preset merges components by source and export, applying explicit fields
-last. Variant groups merge by prop, and explicit arrays replace inherited
-arrays. A conflicting preset file scope or disabling a protected rule via
-`off` fails configuration. This protects against accidental configuration
-drift within the preset. Oxlint cannot detect its own removal, changes to
-the package policy, downstream overrides or files outside its invocation.
-For workspaces with distinct contracts, use explicit scoped configuration.
+The preset merges components by source and export. Explicit fields win,
+variant groups merge by prop and explicit arrays replace inherited arrays.
+Package declarations of `files`, `excludeFiles`, `publicModules`,
+`componentEntries` and `globalCss` cannot be replaced by conflicting options.
+Use explicit scoped configuration for workspaces with distinct policies.
+
+### Register components and protect their styles
+
+```ts
+design({
+  componentEntries: { "@app/ui": "src/ui/index.ts" },
+  components: [{ from: "@app/ui", name: "Button" }],
+  globalCss: {
+    entries: ["src/styles.css"],
+    protectedClasses: ["ui-button"],
+    protectedAttributes: ["data-part"],
+    allowFiles: ["src/ui/button.css"],
+  },
+})
+```
+
+- `registered-components` checks components used from `publicModules` in
+  JSX and recognized Effect UI builders. It resolves aliases and namespace
+  imports. Listing a module means its component catalog is exhaustive.
+  References such as required parts and loading placeholders count as
+  registrations. Unrelated imports and plain helper calls stay outside it.
+- `componentEntries` also declares public modules. At config load it checks
+  their local source even if the entry is excluded from ordinary linting.
+  Use component-only entry points. Every capitalized value export and the
+  default export needs a registration. Use explicit named exports instead
+  of `export *` and mark type exports with `type`. The check parses up to
+  256 KiB per entry without executing it. Private files outside those
+  entries are outside this inventory.
+- `no-global-component-styles` protects selectors using `[data-slot]` or
+  `[data-component]` in referenced local CSS, including nested rules,
+  layers and media queries. Add exact class names without the dot or
+  attribute names without brackets. Ordinary classes and root theme
+  variables remain available. Each allowed file is an exact path relative
+  to the working directory. Its imported files need their own permission.
+- For styles loaded outside JavaScript, list local files under
+  `globalCss.entries`. The preset checks them at config load. An unreadable
+  entry or a prohibited selector fails configuration. The usual CSS import
+  and size limits apply. Files listed only in `tokens.stylesheets` provide
+  class names for utility validation.
+
+### Protect the lint configuration
+
+In the package policy, set `protectedRules` to the short IDs you want to
+lock. For example, protect `component-contracts`, `registered-components`,
+`no-global-component-styles` and `use-tokens`. Declare any intended file
+scope in the same policy. The preset rejects new exclusions, narrower
+scopes, disabling a protected rule through `off` and overriding protected
+component contracts. While protection is active, `no-weakened-lint` also
+checks suppressions and literal severity reductions in linted
+`oxlint.config.*` files, including overrides. Include the config in the
+lint invocation even when the view checks are scoped.
+
+For pull requests, CI can supply `DAHALEEZ_LINT_BASE` as a full trusted
+base commit SHA available in the local Git checkout. All four lint presets
+check the Git diff against that commit at config load. Changes to standard
+Oxlint config or ignore files, `.gitignore`, package policy, or lint and
+check scripts require separate review. This also flags intentional
+tightening. Without the variable the preset runs no Git commands.
+
+Keep the required CI job and base SHA outside editable project code.
+The comparison covers tracked changes. It cannot guarantee that a removed
+preset still runs, detect every computed override or inspect arbitrary
+external scripts. Protect the CI workflow itself with repository controls.
+
 
 ## What the checks can see
 
@@ -306,8 +368,7 @@ levels. Incomplete graphs defer unknown variable checks. Use
 `definedVariables` to supplement a complete local theme with host-supplied
 values. Without a CSS import, variable checks defer unless you set
 `completeVariableInventory: true` to declare the list exhaustive. Incomplete
-CSS imports always defer unknown-variable checks. Standalone, unreferenced
-stylesheets and computed theme values remain outside this check.
+CSS imports always defer unknown-variable checks. This variable check skips unreferenced stylesheets and computed theme values.
 
 The preset cannot verify actual contrast, rendered layout, animation
 timing or keyboard behavior. Component rules can defer incomplete views,

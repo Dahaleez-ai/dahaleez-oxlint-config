@@ -44,6 +44,8 @@ export const typescriptManifest: ModuleManifest<
   | "no-unsafe-dictionary-type"
   | "no-useless-template-literal"
   | "no-widen-then-assert"
+  | "prefer-temporal"
+  | "prefer-temporal-over-libraries"
   | "require-readable-spacing"
   | "require-suppression-reason"
   | "typed-uninitialized-let"
@@ -83,6 +85,8 @@ export const typescriptManifest: ModuleManifest<
     "no-unsafe-dictionary-type": {},
     "no-useless-template-literal": {},
     "no-widen-then-assert": {},
+    "prefer-temporal": {},
+    "prefer-temporal-over-libraries": {},
     "require-readable-spacing": {},
     "require-suppression-reason": {},
     "typed-uninitialized-let": { offIn: JAVASCRIPT_FILES },

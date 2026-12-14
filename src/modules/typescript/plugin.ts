@@ -34,6 +34,8 @@ import { noUnknownTypeAliases } from "./rules/no-unknown-type-aliases.ts"
 import { noUnsafeDictionaryType } from "./rules/no-unsafe-dictionary-type.ts"
 import { noUselessTemplateLiteral } from "./rules/no-useless-template-literal.ts"
 import { noWidenThenAssert } from "./rules/no-widen-then-assert.ts"
+import { preferTemporalOverLibraries } from "./rules/prefer-temporal-over-libraries.ts"
+import { preferTemporal } from "./rules/prefer-temporal.ts"
 import { requireReadableSpacing } from "./rules/require-readable-spacing.ts"
 import { requireSuppressionReason } from "./rules/require-suppression-reason.ts"
 import { typedUninitializedLet } from "./rules/typed-uninitialized-let.ts"
@@ -70,6 +72,8 @@ const rules: RulesOf<typeof typescriptManifest> = {
   "no-unsafe-dictionary-type": noUnsafeDictionaryType,
   "no-useless-template-literal": noUselessTemplateLiteral,
   "no-widen-then-assert": noWidenThenAssert,
+  "prefer-temporal": preferTemporal,
+  "prefer-temporal-over-libraries": preferTemporalOverLibraries,
   "require-readable-spacing": requireReadableSpacing,
   "require-suppression-reason": requireSuppressionReason,
   "typed-uninitialized-let": typedUninitializedLet,

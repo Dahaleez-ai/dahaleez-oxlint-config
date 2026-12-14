@@ -2,6 +2,7 @@ import { defineRule } from "@oxlint/plugins"
 import type { ESTree, Rule } from "@oxlint/plugins"
 
 import { memberName } from "../../../lib/ast.ts"
+import { effectClockPrograms } from "../../../lib/date-checks.ts"
 import { importedMember } from "../../../lib/imports.ts"
 import { importsEffect, isGlobalReference } from "../internal/globals.ts"
 
@@ -86,6 +87,9 @@ export const noRawGlobals: Rule = defineRule({
       },
       Program: () => {
         effectFile = importsEffect(context)
+        if (effectFile) {
+          effectClockPrograms.add(context.sourceCode.ast)
+        }
       },
       Identifier: (node) => {
         const messageId = effectFile
