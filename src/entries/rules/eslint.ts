@@ -14,6 +14,7 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/func-name-matching": "error",
   "eslint/func-style": ["error", "expression"],
   "eslint/getter-return": "error",
+  "eslint/grouped-accessor-pairs": "error",
   "eslint/guard-for-in": "error",
   "eslint/max-depth": ["error", 4],
   "eslint/max-lines": [
@@ -42,6 +43,7 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/no-control-regex": "error",
   "eslint/no-debugger": "error",
   "eslint/no-delete-var": "error",
+  "eslint/no-div-regex": "error",
   "eslint/no-dupe-class-members": "error",
   "eslint/no-dupe-else-if": "error",
   "eslint/no-dupe-keys": "error",
@@ -73,6 +75,7 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/no-loss-of-precision": "error",
   "eslint/no-misleading-character-class": "error",
   "eslint/no-multi-assign": "error",
+  "eslint/no-multi-str": "error",
   "eslint/no-nested-ternary": "error",
   "eslint/no-new": "error",
   "eslint/no-new-func": "error",

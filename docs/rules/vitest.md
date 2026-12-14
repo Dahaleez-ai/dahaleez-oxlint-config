@@ -25,6 +25,7 @@ Native rules this module turns on:
   ],
   "vitest/expect-expect": "error",
   "vitest/hoisted-apis-on-top": "error",
+  "vitest/no-alias-methods": "error",
   "vitest/no-commented-out-tests": "error",
   "vitest/no-conditional-expect": "error",
   "vitest/no-conditional-tests": "error",

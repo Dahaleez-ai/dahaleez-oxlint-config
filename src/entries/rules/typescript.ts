@@ -192,6 +192,7 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/no-magic-array-flat-depth": "error",
   "unicorn/no-negation-in-equality-check": "error",
   "unicorn/no-new-array": "error",
+  "unicorn/no-new-buffer": "error",
   "unicorn/no-object-as-default-parameter": "error",
   "unicorn/no-single-promise-in-promise-methods": "error",
   "unicorn/no-static-only-class": "error",
@@ -243,6 +244,7 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/prefer-top-level-await": "error",
   "unicorn/prefer-type-error": "error",
   "unicorn/require-array-join-separator": "error",
+  "unicorn/require-module-attributes": "error",
   "unicorn/require-module-specifiers": "error",
   "unicorn/require-number-to-fixed-digits-argument": "error",
   "unicorn/require-post-message-target-origin": "error",
@@ -317,6 +319,21 @@ const NODE_RULES: RuleMap = {
   "node/no-path-concat": "error",
 }
 
+export const JSDOC_RULES: RuleMap = {
+  "@dahaleez/typescript/no-comments": ["error", { jsdoc: "allow" }],
+  "jsdoc/check-access": "error",
+  "jsdoc/check-property-names": "error",
+  "jsdoc/implements-on-classes": "error",
+  "jsdoc/require-param-name": "error",
+  "jsdoc/require-property-name": "error",
+  "jsdoc/check-tag-names": "off",
+  "jsdoc/no-defaults": "off",
+  "jsdoc/require-property": "off",
+  "jsdoc/require-property-description": "off",
+  "jsdoc/require-property-type": "off",
+  "jsdoc/require-yields": "off",
+}
+
 export const TYPESCRIPT_BASE_RULES: RuleMap = {
   ...ESLINT_RULES,
   ...TYPESCRIPT_RULES,
@@ -347,6 +364,8 @@ export const OFF_IN_TESTS: ReadonlyArray<string> = [
 export const OFF_IN_TYPESCRIPT_FILES: ReadonlyArray<string> = [
   "eslint/no-redeclare",
   "eslint/no-undef",
+  // why: TypeScript's deprecation diagnostics cover the Buffer constructor.
+  "unicorn/no-new-buffer",
 ]
 
 /** Untyped JavaScript reads as `any` everywhere, so every value would trip these. */

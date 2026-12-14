@@ -34,6 +34,7 @@ export const typescriptManifest: ModuleManifest<
   | "no-module-mocking"
   | "no-object-parameters"
   | "no-reduce-accumulator-copy"
+  | "no-redundant-array-arguments"
   | "no-reflect-apply"
   | "no-reflect-get"
   | "no-runtime-typeof"
@@ -76,6 +77,7 @@ export const typescriptManifest: ModuleManifest<
     "no-module-mocking": { defaultOff: true },
     "no-object-parameters": {},
     "no-reduce-accumulator-copy": {},
+    "no-redundant-array-arguments": {},
     "no-reflect-apply": {},
     "no-reflect-get": {},
     "no-runtime-typeof": { offIn: TEST_FILES },

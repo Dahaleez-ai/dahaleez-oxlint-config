@@ -86,10 +86,10 @@ exact replacement utilities, component imports and variants, follow the
 
 ## Rules
 
-- 433 rules with `typescript()`, 571 with `react()` and 498 with `effect()`,
-  counted with every library module on.
+- 440 rules with `typescript()`, 578 with `react()` and 505 with `effect()`,
+  counted with every library module on. Opting into JSDoc adds five checks.
 - `design()` enables 54 checks, including two shared with React. The package
-  ships 204 custom rules. Project-specific checks use the contracts and
+  ships 205 custom rules. Project-specific checks use the contracts and
   token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
 - The base presets turn off a few rules in test files, config files,
@@ -104,6 +104,15 @@ Use the result of `toReversed()` or `toSorted()` for a reordered copy on
 ES2023 runtimes. The rules allow Effect’s immutable array helpers. With
 types, they distinguish arrays, tuples and array-constrained parameters
 from custom methods. Without types, they fall back to the method name.
+
+All three presets flag separated accessors, ambiguous regex literals,
+escaped newlines in quoted strings and empty import attribute lists.
+JavaScript files also get a check for `new Buffer()`. TypeScript uses typed
+deprecation diagnostics for that API.
+
+The `no-redundant-array-arguments` rule flags `flat(1)`, `xs.splice(i, xs.length)`
+and `xs.splice(i, Infinity)` on arrays. It leaves insertions and custom
+collection methods alone. Without types it checks only array literals.
 
 The full list, with what each rule reports, is in
 [docs/README.md](docs/README.md).
@@ -122,8 +131,17 @@ Use at least 10 characters after the marker and keep the comment body within
 120 characters. The rule checks the format. Reviewers assess the rationale.
 Tool directives still work. Give lint suppressions an inline reason.
 
+Pass `{ jsdoc: true }` to `typescript()`, `react()` or `effect()` to allow
+documentation on declarations. The preset checks for conflicting access
+tags, duplicate or orphaned properties, misplaced `@implements` and missing
+names on `@param` and `@property`. It accepts custom tags such as Effect’s
+`@category` and TypeDoc’s `@typeParam`. Ordinary comments still follow the
+same rules.
+
 To keep the previous `// why:` and `// what:` style, set
 `@dahaleez/typescript/no-comments` to `["error", { allowTechnical: true }]`.
+If you also enable JSDoc, use `["error", { jsdoc: "allow", allowTechnical: true }]`
+because a rule override replaces the entire options object.
 The React rule `@dahaleez/react/require-effect-reason` is now opt-in.
 
 ## Library modules

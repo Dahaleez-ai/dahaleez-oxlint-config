@@ -24,6 +24,7 @@ import { noLocaleCompare } from "./rules/no-locale-compare.ts"
 import { noModuleMocking } from "./rules/no-module-mocking.ts"
 import { noObjectParameters } from "./rules/no-object-parameters.ts"
 import { noReduceAccumulatorCopy } from "./rules/no-reduce-accumulator-copy.ts"
+import { noRedundantArrayArguments } from "./rules/no-redundant-array-arguments.ts"
 import { noReflectApply } from "./rules/no-reflect-apply.ts"
 import { noReflectGet } from "./rules/no-reflect-get.ts"
 import { noRuntimeTypeof } from "./rules/no-runtime-typeof.ts"
@@ -63,6 +64,7 @@ const rules: RulesOf<typeof typescriptManifest> = {
   "no-module-mocking": noModuleMocking,
   "no-object-parameters": noObjectParameters,
   "no-reduce-accumulator-copy": noReduceAccumulatorCopy,
+  "no-redundant-array-arguments": noRedundantArrayArguments,
   "no-reflect-apply": noReflectApply,
   "no-reflect-get": noReflectGet,
   "no-runtime-typeof": noRuntimeTypeof,

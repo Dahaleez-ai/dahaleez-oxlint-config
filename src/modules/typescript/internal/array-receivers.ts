@@ -8,6 +8,7 @@ import { hasFlag, typedVerdicts, unionParts } from "./typed.ts"
 export interface ArrayCandidate {
   /** The value the method is called on, or `undefined` when the call is an Effect `Array` helper that takes no receiver. */
   readonly receiver: ESTree.Node | undefined
+  readonly requireType?: boolean
   readonly report: () => void
 }
 
@@ -106,7 +107,8 @@ const areArrays = (
 /**
  * Reports every candidate whose receiver tsrs types as an array, so `Map#forEach`
  * and a custom `sort` stay quiet. Without types, or where a receiver has no
- * type, it reports by the method name alone. Call it from `Program:exit`.
+ * type, it reports by name unless the candidate requires a type.
+ * Call it from `Program:exit`.
  */
 export const reportArrayCandidates = (
   context: Context,
@@ -114,7 +116,7 @@ export const reportArrayCandidates = (
 ): void => {
   const verdicts = typedVerdicts(context, candidates, areArrays)
   for (const [index, candidate] of candidates.entries()) {
-    if (verdicts?.[index] !== false) {
+    if (verdicts?.[index] ?? candidate.requireType !== true) {
       candidate.report()
     }
   }
