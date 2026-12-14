@@ -216,7 +216,6 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/prefer-array-some": "error",
   "unicorn/prefer-at": "error",
   "unicorn/prefer-bigint-literals": "error",
-  "unicorn/prefer-blob-reading-methods": "error",
   "unicorn/prefer-class-fields": "error",
   "unicorn/prefer-classlist-toggle": "error",
   "unicorn/prefer-date-now": "error",
@@ -224,7 +223,6 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/prefer-import-meta-properties": "error",
   "unicorn/prefer-includes": "error",
   "unicorn/prefer-math-trunc": "error",
-  "unicorn/prefer-modern-dom-apis": "error",
   "unicorn/prefer-modern-math-apis": "error",
   "unicorn/prefer-native-coercion-functions": "error",
   "unicorn/prefer-node-protocol": "error",
@@ -298,7 +296,6 @@ const OXC_RULES: RuleMap = {
   "oxc/bad-min-max-func": "error",
   "oxc/bad-object-literal-comparison": "error",
   "oxc/bad-replace-all-arg": "error",
-  "oxc/branches-sharing-code": "error",
   "oxc/const-comparisons": "error",
   "oxc/double-comparisons": "error",
   "oxc/erasing-op": "error",
@@ -370,5 +367,6 @@ export const OFF_IN_CONFIG_FILES: ReadonlyArray<string> = [
 export const OFF_IN_DECLARATION_FILES: ReadonlyArray<string> = [
   "typescript/no-explicit-any",
   "typescript/consistent-type-definitions",
+  "typescript/method-signature-style",
   "import/no-default-export",
 ]

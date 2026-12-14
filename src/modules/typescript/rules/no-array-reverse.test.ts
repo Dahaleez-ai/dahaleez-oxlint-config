@@ -7,6 +7,12 @@ const settings = { dahaleez: { typeAware: false } }
 ruleTester("ts").run("no-array-reverse", noArrayReverse, {
   valid: [
     {
+      code: "type Other = {reverse: () => string} & {name: string}\nexport const go = (o: Other) => o.reverse()",
+    },
+    {
+      code: "export const go = <T extends string[], U extends {reverse: () => void}>(o: T | U) => o.reverse()",
+    },
+    {
       code: "export const adapter = <T extends { reverse: () => string }>(obj: T) => obj.reverse()",
     },
     {
@@ -32,6 +38,16 @@ ruleTester("ts").run("no-array-reverse", noArrayReverse, {
     },
   ].map((test) => ({ ...test, filename })),
   invalid: [
+    { code: "export const go = <T extends string[]>(o?: T) => o?.reverse()" },
+    {
+      code: "export const go = <T extends string[], U extends number[]>(o: T | U) => o.reverse()",
+    },
+    {
+      code: 'import type { Brand } from "effect"\nexport const go = (o: Array<number> & Brand.Brand<"Ids">) => o.reverse()',
+    },
+    {
+      code: "export const go = (o: [number, string] & {tag: string}) => o.reverse()",
+    },
     {
       code: "export const mutate = <T extends number[]>(xs: T) => xs.reverse()",
     },

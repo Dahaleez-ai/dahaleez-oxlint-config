@@ -194,7 +194,6 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `oxc/bad-min-max-func` | `"error"` |
 | `oxc/bad-object-literal-comparison` | `"error"` |
 | `oxc/bad-replace-all-arg` | `"error"` |
-| `oxc/branches-sharing-code` | `"error"` |
 | `oxc/const-comparisons` | `"error"` |
 | `oxc/double-comparisons` | `"error"` |
 | `oxc/erasing-op` | `"error"` |
@@ -386,7 +385,6 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `unicorn/prefer-array-some` | `"error"` |
 | `unicorn/prefer-at` | `"error"` |
 | `unicorn/prefer-bigint-literals` | `"error"` |
-| `unicorn/prefer-blob-reading-methods` | `"error"` |
 | `unicorn/prefer-class-fields` | `"error"` |
 | `unicorn/prefer-classlist-toggle` | `"error"` |
 | `unicorn/prefer-date-now` | `"error"` |
@@ -394,7 +392,6 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `unicorn/prefer-import-meta-properties` | `"error"` |
 | `unicorn/prefer-includes` | `"error"` |
 | `unicorn/prefer-math-trunc` | `"error"` |
-| `unicorn/prefer-modern-dom-apis` | `"error"` |
 | `unicorn/prefer-modern-math-apis` | `"error"` |
 | `unicorn/prefer-native-coercion-functions` | `"error"` |
 | `unicorn/prefer-node-protocol` | `"error"` |
@@ -526,6 +523,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
     "rules": {
       "typescript/no-explicit-any": "off",
       "typescript/consistent-type-definitions": "off",
+      "typescript/method-signature-style": "off",
       "import/no-default-export": "off"
     }
   },

@@ -11,26 +11,63 @@ export interface ArrayCandidate {
   readonly report: () => void
 }
 
-const constrainedTypes = (
+type Members = ReadonlyArray<TsrsType> | undefined
+
+/** Resolve constraints after splitting optional and union receivers. A constraint can itself be a union. */
+const receiverParts = (
   file: TsrsFile,
-  types: ReadonlyArray<TsrsType | undefined>
-): ReadonlyArray<TsrsType | undefined> => {
-  const parameters = types.filter(
-    (type): type is TsrsType =>
-      type !== undefined && hasFlag(type, file.flags.TypeParameter)
-  )
+  receivers: ReadonlyArray<ESTree.Node>
+): ReadonlyArray<Members> => {
+  const parts = unionParts(file, file.typesOf(receivers))
+  const parameters = [
+    ...new Set(
+      parts.flatMap(
+        (members) =>
+          members?.filter((type) => hasFlag(type, file.flags.TypeParameter)) ??
+          []
+      )
+    ),
+  ]
   if (parameters.length === 0) {
-    return types
+    return parts
   }
-  const constraints = file.batch(
-    parameters.map((type) => file.checker.getBaseConstraintOfType.gen(type))
+  const constraints = unionParts(
+    file,
+    file.batch(
+      parameters.map((type) => file.checker.getBaseConstraintOfType.gen(type))
+    )
   )
   const byParameter = new Map(
     parameters.map((type, i) => [type, constraints[i]])
   )
-  return types.map((type) =>
-    type === undefined ? undefined : (byParameter.get(type) ?? type)
+  return parts.map((members) =>
+    members?.flatMap((type) => byParameter.get(type) ?? [type])
   )
+}
+
+/** A brand intersects an array with a marker. Only one constituent needs to be an array. */
+const arrayTypes = (
+  file: TsrsFile,
+  parts: ReadonlyArray<Members>
+): ReadonlySet<TsrsType> => {
+  const types = [...new Set(parts.flatMap((members) => members ?? []))]
+  const intersections = types.filter((type) => type.isIntersectionType())
+  const members = file.batch(intersections.map((type) => type.getTypes.gen()))
+  const all = [
+    ...new Set([...types, ...members.flatMap((group) => group ?? [])]),
+  ]
+  const checks = file.batch(
+    all.map((type) => file.checker.isArrayType.gen(type))
+  )
+  const arrays = new Set(
+    all.filter((type, i) => type.isTupleType() || checks[i] === true)
+  )
+  for (const [index, type] of intersections.entries()) {
+    if (members[index]?.some((member) => arrays.has(member)) === true) {
+      arrays.add(type)
+    }
+  }
+  return arrays
 }
 
 const areArrays = (
@@ -40,10 +77,7 @@ const areArrays = (
   const receivers = candidates.flatMap(({ receiver }) =>
     receiver === undefined ? [] : [receiver]
   )
-  const parts = unionParts(
-    file,
-    constrainedTypes(file, file.typesOf(receivers))
-  ).map((members) =>
+  const parts = receiverParts(file, receivers).map((members) =>
     members?.filter(
       (member) =>
         !hasFlag(
@@ -52,22 +86,12 @@ const areArrays = (
         )
     )
   )
-  const flat: Array<TsrsType> = parts.flatMap((members) => members ?? [])
-  const checks = file.batch(
-    flat.map((type) => file.checker.isArrayType.gen(type))
+  const arrays = arrayTypes(file, parts)
+  const verdicts = parts.map((members) =>
+    members === undefined
+      ? undefined
+      : members.length > 0 && members.every((member) => arrays.has(member))
   )
-  const answers = flat.map(
-    (type, index) => type.isTupleType() || checks[index] === true
-  )
-  let next = 0
-  const verdicts = parts.map((members) => {
-    if (members === undefined) {
-      return undefined
-    }
-    const slice = answers.slice(next, next + members.length)
-    next += members.length
-    return slice.length > 0 && slice.every(Boolean)
-  })
   let receiverIndex = 0
   return candidates.map(({ receiver }) => {
     if (receiver === undefined) {

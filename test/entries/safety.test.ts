@@ -53,11 +53,6 @@ const examples: ReadonlyArray<readonly [string, string, string]> = [
     "export interface Props {onChange(value: string): void}",
   ],
   [
-    "branch",
-    "oxc(branches-sharing-code)",
-    "export const run = (ok:boolean) => {if(ok){console.log(1);console.log(2)}else{console.log(1);console.log(3)}}",
-  ],
-  [
     "timer",
     "unicorn(explicit-timer-delay)",
     "export const timer = setTimeout(() => console.log(1))",
@@ -73,19 +68,9 @@ const examples: ReadonlyArray<readonly [string, string, string]> = [
     "export const ids = (xs?: string[]) => new Set(xs ?? [])",
   ],
   [
-    "blob",
-    "unicorn(prefer-blob-reading-methods)",
-    "export const read = (blob: Blob) => { const reader = new FileReader(); reader.readAsArrayBuffer(blob) }",
-  ],
-  [
     "toggle",
     "unicorn(prefer-classlist-toggle)",
     "export const toggle = (el: Element, on:boolean) => {if(on){el.classList.add('open')}else{el.classList.remove('open')}}",
-  ],
-  [
-    "dom",
-    "unicorn(prefer-modern-dom-apis)",
-    "export const replace = (root:Element,a:Element,b:Element) => root.replaceChild(a,b)",
   ],
   [
     "pairs",
@@ -162,6 +147,21 @@ it("allows Effect entry points, protocol code units and intentional dictionary c
   const diagnostics = await lintProject({
     config: config("effect"),
     files: {
+      "src/merge.d.ts":
+        'declare module "widget" { interface Reset { reset(): void; reset(n:number): void } }',
+      "src/consumer.d.mts": "export interface Service { run(): void }",
+      "src/consumer.d.cts": "export interface Service { run(): void }",
+      "src/legacy.ts": `export const swap = (root: Element, next: Element, last: Element) => root.replaceChild(next, last)
+export const read = (blob: Blob, progress: () => void) => {
+  const reader = new FileReader()
+  reader.onprogress = progress
+  reader.readAsArrayBuffer(blob)
+  return reader
+}
+export const toggle = (state: { value: boolean }) => {
+  if (state.value) { state.value = !state.value; return 1 }
+  else { state.value = !state.value; return 2 }
+}`,
       "src/user.ts":
         'import { Schema } from "effect"\nexport const User = Schema.Struct({ id: Schema.String })',
       "src/index.ts": 'export * from "./user.ts"',
@@ -182,6 +182,10 @@ export const pages = (load: (cursor: string) => Effect.Effect<string | undefined
     },
   })
   const forbidden = new Set([
+    "typescript(method-signature-style)",
+    "unicorn(prefer-modern-dom-apis)",
+    "unicorn(prefer-blob-reading-methods)",
+    "oxc(branches-sharing-code)",
     "oxc(no-barrel-file)",
     "typescript(no-dynamic-delete)",
     "unicorn(prefer-code-point)",

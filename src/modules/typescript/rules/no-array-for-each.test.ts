@@ -31,6 +31,9 @@ ruleTester("ts").run("no-array-for-each", noArrayForEach, {
   ].map((test) => ({ ...test, filename })),
   invalid: [
     {
+      code: 'import type { Brand } from "effect"\nexport const log = (rows: ReadonlyArray<number> & Brand.Brand<"Ids">) => rows.forEach((row) => console.log(row))',
+    },
+    {
       code: "export const log = (rows: Array<string>) => rows.forEach((row) => console.log(row))",
     },
     {

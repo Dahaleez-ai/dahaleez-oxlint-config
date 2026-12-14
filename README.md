@@ -86,7 +86,7 @@ exact replacement utilities, component imports and variants, follow the
 
 ## Rules
 
-- 436 rules with `typescript()`, 574 with `react()` and 501 with `effect()`,
+- 433 rules with `typescript()`, 571 with `react()` and 498 with `effect()`,
   counted with every library module on.
 - `design()` enables 54 checks, including two shared with React. The package
   ships 204 custom rules. Project-specific checks use the contracts and
@@ -96,7 +96,7 @@ exact replacement utilities, component imports and variants, follow the
   `.d.ts` files and JavaScript files, where those rules do not fit.
 
 The three base presets require function properties for callbacks so
-`strictFunctionTypes` can check their parameter types. When a loop schedules
+`strictFunctionTypes` can check their parameter types. Declaration files may retain method overloads. When a loop schedules
 work that reads a changing variable, capture its value for that iteration.
 This check also flags synchronous closures that read a reassigned variable.
 
