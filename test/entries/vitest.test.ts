@@ -105,7 +105,7 @@ export default defineConfig({ extends: [preset], env: preset.env })
     expect(findingsOf(diagnostics)).toStrictEqual([])
   })
 
-  it("checks retries and ineffective polling when Vitest is a dependency", async () => {
+  it("checks module references, retries and ineffective polling when Vitest is a dependency", async () => {
     const diagnostics = await lintProject({
       config: `${config()}
 export default defineConfig({ extends: [preset], env: preset.env })
@@ -114,6 +114,7 @@ export default defineConfig({ extends: [preset], env: preset.env })
       files: FILES,
     })
     expect(findingsOf(diagnostics)).toStrictEqual([
+      "src/mock.test.ts vitest(prefer-import-in-mock)",
       "src/poll.test.ts @dahaleez/vitest(no-unsignaled-poll)",
       "src/retry.test.ts @dahaleez/vitest(no-flake-masking)",
     ])

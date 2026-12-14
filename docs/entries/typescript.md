@@ -2,7 +2,7 @@
 
 # `typescript()` native rules
 
-Every native oxlint rule `typescript()` decides, with its setting.
+Every native oxlint rule `typescript()` decides with all optional modules enabled. JSDoc checks require `jsdoc: true`.
 
 ## eslint
 
@@ -21,6 +21,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `eslint/func-name-matching` | `"error"` |
 | `eslint/func-style` | `["error","expression"]` |
 | `eslint/getter-return` | `"error"` |
+| `eslint/grouped-accessor-pairs` | `"error"` |
 | `eslint/guard-for-in` | `"error"` |
 | `eslint/max-depth` | `["error",4]` |
 | `eslint/max-lines` | `["error",{"max":400,"skipBlankLines":true,"skipComments":true}]` |
@@ -43,6 +44,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `eslint/no-control-regex` | `"error"` |
 | `eslint/no-debugger` | `"error"` |
 | `eslint/no-delete-var` | `"error"` |
+| `eslint/no-div-regex` | `"error"` |
 | `eslint/no-dupe-class-members` | `"error"` |
 | `eslint/no-dupe-else-if` | `"error"` |
 | `eslint/no-dupe-keys` | `"error"` |
@@ -73,6 +75,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `eslint/no-loss-of-precision` | `"error"` |
 | `eslint/no-misleading-character-class` | `"error"` |
 | `eslint/no-multi-assign` | `"error"` |
+| `eslint/no-multi-str` | `"error"` |
 | `eslint/no-nested-ternary` | `"error"` |
 | `eslint/no-new` | `"error"` |
 | `eslint/no-new-func` | `"error"` |
@@ -173,10 +176,27 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `import/no-unassigned-import` | `"off"` |
 | `import/no-webpack-loader-syntax` | `"error"` |
 
+## jsdoc
+
+| Rule | Setting |
+| --- | --- |
+| `jsdoc/check-access` | `"error"` |
+| `jsdoc/check-property-names` | `"error"` |
+| `jsdoc/check-tag-names` | `"off"` |
+| `jsdoc/implements-on-classes` | `"error"` |
+| `jsdoc/no-defaults` | `"off"` |
+| `jsdoc/require-param-name` | `"error"` |
+| `jsdoc/require-property` | `"off"` |
+| `jsdoc/require-property-description` | `"off"` |
+| `jsdoc/require-property-name` | `"error"` |
+| `jsdoc/require-property-type` | `"off"` |
+| `jsdoc/require-yields` | `"off"` |
+
 ## node
 
 | Rule | Setting |
 | --- | --- |
+| `node/handle-callback-err` | `"error"` |
 | `node/no-exports-assign` | `"error"` |
 | `node/no-new-require` | `"error"` |
 | `node/no-path-concat` | `"error"` |
@@ -358,14 +378,18 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `unicorn/no-instanceof-builtins` | `"error"` |
 | `unicorn/no-invalid-fetch-options` | `"error"` |
 | `unicorn/no-invalid-remove-event-listener` | `"error"` |
+| `unicorn/no-length-as-slice-end` | `"error"` |
 | `unicorn/no-magic-array-flat-depth` | `"error"` |
 | `unicorn/no-negation-in-equality-check` | `"error"` |
 | `unicorn/no-new-array` | `"error"` |
+| `unicorn/no-new-buffer` | `"error"` |
 | `unicorn/no-object-as-default-parameter` | `"error"` |
 | `unicorn/no-single-promise-in-promise-methods` | `"error"` |
 | `unicorn/no-static-only-class` | `"error"` |
 | `unicorn/no-thenable` | `"error"` |
 | `unicorn/no-typeof-undefined` | `"error"` |
+| `unicorn/no-unnecessary-array-flat-depth` | `"error"` |
+| `unicorn/no-unnecessary-array-splice-count` | `"error"` |
 | `unicorn/no-unnecessary-await` | `"error"` |
 | `unicorn/no-unnecessary-slice-end` | `"error"` |
 | `unicorn/no-unreadable-array-destructuring` | `"error"` |
@@ -391,6 +415,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `unicorn/prefer-dom-node-append` | `"error"` |
 | `unicorn/prefer-import-meta-properties` | `"error"` |
 | `unicorn/prefer-includes` | `"error"` |
+| `unicorn/prefer-keyboard-event-key` | `"error"` |
 | `unicorn/prefer-math-trunc` | `"error"` |
 | `unicorn/prefer-modern-math-apis` | `"error"` |
 | `unicorn/prefer-native-coercion-functions` | `"error"` |
@@ -412,6 +437,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `unicorn/prefer-top-level-await` | `"error"` |
 | `unicorn/prefer-type-error` | `"error"` |
 | `unicorn/require-array-join-separator` | `"error"` |
+| `unicorn/require-module-attributes` | `"error"` |
 | `unicorn/require-module-specifiers` | `"error"` |
 | `unicorn/require-number-to-fixed-digits-argument` | `"error"` |
 | `unicorn/require-post-message-target-origin` | `"error"` |
@@ -424,6 +450,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | --- | --- |
 | `vitest/expect-expect` | `"error"` |
 | `vitest/hoisted-apis-on-top` | `"error"` |
+| `vitest/no-alias-methods` | `"error"` |
 | `vitest/no-commented-out-tests` | `"error"` |
 | `vitest/no-conditional-expect` | `"error"` |
 | `vitest/no-conditional-tests` | `"error"` |
@@ -439,6 +466,7 @@ Every native oxlint rule `typescript()` decides, with its setting.
 | `vitest/no-test-return-statement` | `"error"` |
 | `vitest/no-unneeded-async-expect-function` | `"error"` |
 | `vitest/prefer-hooks-on-top` | `"error"` |
+| `vitest/prefer-import-in-mock` | `"error"` |
 | `vitest/prefer-mock-promise-shorthand` | `"error"` |
 | `vitest/prefer-snapshot-hint` | `"error"` |
 | `vitest/prefer-spy-on` | `"error"` |
@@ -467,7 +495,9 @@ Every native oxlint rule `typescript()` decides, with its setting.
     ],
     "rules": {
       "eslint/no-redeclare": "off",
-      "eslint/no-undef": "off"
+      "eslint/no-undef": "off",
+      "unicorn/no-new-buffer": "off",
+      "unicorn/prefer-keyboard-event-key": "off"
     }
   },
   {

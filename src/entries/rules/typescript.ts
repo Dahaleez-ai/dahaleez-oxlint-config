@@ -189,14 +189,18 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/no-instanceof-builtins": "error",
   "unicorn/no-invalid-fetch-options": "error",
   "unicorn/no-invalid-remove-event-listener": "error",
+  "unicorn/no-length-as-slice-end": "error",
   "unicorn/no-magic-array-flat-depth": "error",
   "unicorn/no-negation-in-equality-check": "error",
   "unicorn/no-new-array": "error",
+  "unicorn/no-new-buffer": "error",
   "unicorn/no-object-as-default-parameter": "error",
   "unicorn/no-single-promise-in-promise-methods": "error",
   "unicorn/no-static-only-class": "error",
   "unicorn/no-thenable": "error",
   "unicorn/no-typeof-undefined": "error",
+  "unicorn/no-unnecessary-array-flat-depth": "error",
+  "unicorn/no-unnecessary-array-splice-count": "error",
   "unicorn/no-unnecessary-await": "error",
   "unicorn/no-unnecessary-slice-end": "error",
   "unicorn/no-unreadable-array-destructuring": "error",
@@ -222,6 +226,7 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/prefer-dom-node-append": "error",
   "unicorn/prefer-import-meta-properties": "error",
   "unicorn/prefer-includes": "error",
+  "unicorn/prefer-keyboard-event-key": "error",
   "unicorn/prefer-math-trunc": "error",
   "unicorn/prefer-modern-math-apis": "error",
   "unicorn/prefer-native-coercion-functions": "error",
@@ -243,6 +248,7 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/prefer-top-level-await": "error",
   "unicorn/prefer-type-error": "error",
   "unicorn/require-array-join-separator": "error",
+  "unicorn/require-module-attributes": "error",
   "unicorn/require-module-specifiers": "error",
   "unicorn/require-number-to-fixed-digits-argument": "error",
   "unicorn/require-post-message-target-origin": "error",
@@ -312,9 +318,25 @@ const OXC_RULES: RuleMap = {
 }
 
 const NODE_RULES: RuleMap = {
+  "node/handle-callback-err": "error",
   "node/no-exports-assign": "error",
   "node/no-new-require": "error",
   "node/no-path-concat": "error",
+}
+
+export const JSDOC_RULES: RuleMap = {
+  "@dahaleez/typescript/no-comments": ["error", { jsdoc: "allow" }],
+  "jsdoc/check-access": "error",
+  "jsdoc/check-property-names": "error",
+  "jsdoc/implements-on-classes": "error",
+  "jsdoc/require-param-name": "error",
+  "jsdoc/require-property-name": "error",
+  "jsdoc/check-tag-names": "off",
+  "jsdoc/no-defaults": "off",
+  "jsdoc/require-property": "off",
+  "jsdoc/require-property-description": "off",
+  "jsdoc/require-property-type": "off",
+  "jsdoc/require-yields": "off",
 }
 
 export const TYPESCRIPT_BASE_RULES: RuleMap = {
@@ -347,6 +369,9 @@ export const OFF_IN_TESTS: ReadonlyArray<string> = [
 export const OFF_IN_TYPESCRIPT_FILES: ReadonlyArray<string> = [
   "eslint/no-redeclare",
   "eslint/no-undef",
+  // why: TypeScript's deprecation diagnostics cover these APIs on typed receivers.
+  "unicorn/no-new-buffer",
+  "unicorn/prefer-keyboard-event-key",
 ]
 
 /** Untyped JavaScript reads as `any` everywhere, so every value would trip these. */

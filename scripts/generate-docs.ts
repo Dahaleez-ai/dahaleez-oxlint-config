@@ -25,9 +25,18 @@ const MODULES: ReadonlyArray<readonly [string, ModuleManifest]> = [
 ]
 
 const ENTRIES: ReadonlyArray<readonly [string, OxlintConfig]> = [
-  ["typescript", typescript({ vitest: true })],
-  ["react", react({ vitest: true, query: true, tailwind: true, i18n: true })],
-  ["effect", effect({ vitest: true })],
+  ["typescript", typescript({ jsdoc: true, vitest: true })],
+  [
+    "react",
+    react({
+      jsdoc: true,
+      vitest: true,
+      query: true,
+      tailwind: true,
+      i18n: true,
+    }),
+  ],
+  ["effect", effect({ jsdoc: true, vitest: true })],
 ]
 
 const isPluginModule = (
@@ -193,7 +202,7 @@ const entryDoc = (name: string, config: OxlintConfig): string => {
     "",
     `# \`${name}()\` native rules`,
     "",
-    `Every native oxlint rule \`${name}()\` decides, with its setting.`,
+    `Every native oxlint rule \`${name}()\` decides with all optional modules enabled. JSDoc checks require \`jsdoc: true\`.`,
     "",
   ]
   for (const [plugin, entries] of [...byPlugin].toSorted(([a], [b]) =>

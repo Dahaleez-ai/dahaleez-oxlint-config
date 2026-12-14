@@ -3,7 +3,7 @@ import { defineConfig } from "oxlint"
 import { typescript } from "./dist/entries/typescript.js"
 
 export default defineConfig({
-  extends: [typescript({ vitest: true })],
+  extends: [typescript({ jsdoc: true, vitest: true })],
   ignorePatterns: ["dist/**", "docs/**"],
   rules: {
     // why: AST visitors group a guard with the code that handles that node.

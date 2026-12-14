@@ -11,6 +11,7 @@ import type { OxlintConfig } from "../../src/lib/types.ts"
 
 const ALL_ON = {
   vitest: true,
+  jsdoc: true,
   query: true,
   tailwind: true,
   i18n: true,
@@ -37,7 +38,7 @@ interface NativeRule {
 
 const ROOT = resolve(import.meta.dirname, "..", "..")
 
-const nativeRules = (): ReadonlyArray<NativeRule> => {
+const readNativeRules = (): ReadonlyArray<NativeRule> => {
   const output = execFileSync(
     join(ROOT, "node_modules", ".bin", "oxlint"),
     ["--rules", "--format", "json"],
@@ -50,6 +51,8 @@ const nativeRules = (): ReadonlyArray<NativeRule> => {
   const parsed: ReadonlyArray<NativeRule> = JSON.parse(output)
   return parsed
 }
+
+const NATIVE_RULES = readNativeRules()
 
 const pluginOfScope = (scope: string): string => scope.replaceAll("_", "-")
 
@@ -70,7 +73,7 @@ describe.each(ENTRIES)("%s()", (_name, config) => {
 
   it("sets only native rules the installed oxlint knows", () => {
     const known = new Set(
-      nativeRules().map((rule) => `${pluginOfScope(rule.scope)}/${rule.value}`)
+      NATIVE_RULES.map((rule) => `${pluginOfScope(rule.scope)}/${rule.value}`)
     )
     const unknown = [
       ...Object.keys(config.rules ?? {}),
@@ -84,12 +87,11 @@ describe.each(ENTRIES)("%s()", (_name, config) => {
   it("decides every native correctness, suspicious and perf rule of its plugins", () => {
     const plugins = new Set<string>(config.plugins)
     const rules = config.rules ?? {}
-    const undecided = nativeRules()
-      .filter(
-        (rule) =>
-          DECIDED_CATEGORIES.has(rule.category) &&
-          plugins.has(pluginOfScope(rule.scope))
-      )
+    const undecided = NATIVE_RULES.filter(
+      (rule) =>
+        DECIDED_CATEGORIES.has(rule.category) &&
+        plugins.has(pluginOfScope(rule.scope))
+    )
       .map((rule) => `${pluginOfScope(rule.scope)}/${rule.value}`)
       .filter((id) => !(id in rules))
     expect(undecided).toStrictEqual([])

@@ -8,6 +8,7 @@ import {
   CONFIG_FILES,
   DECLARATION_FILES,
   JAVASCRIPT_FILES,
+  JSDOC_RULES,
   OFF_IN_CONFIG_FILES,
   OFF_IN_DECLARATION_FILES,
   OFF_IN_JAVASCRIPT_FILES,
@@ -26,6 +27,8 @@ export interface TypescriptOptions {
   }
   /** `@dahaleez/vitest` rules and the built-in `vitest/*` set. Detected from `vitest` or `@effect/vitest`. */
   readonly vitest?: boolean
+  /** Allow declaration JSDoc and validate the tags authors supply. Defaults to false. */
+  readonly jsdoc?: boolean
   /** Report TypeScript errors in the lint run, through tsrs. Defaults to `true`. */
   readonly typeCheck?: boolean
 }
@@ -65,6 +68,7 @@ export const withBase = (
         "promise",
         "oxc",
         "node",
+        ...(options.jsdoc === true ? (["jsdoc"] as const) : []),
         ...base.plugins,
         ...extra.plugins,
       ] as const),
@@ -88,6 +92,7 @@ export const withBase = (
     rules: {
       ...TYPESCRIPT_BASE_RULES,
       ...base.rules,
+      ...(options.jsdoc === true ? JSDOC_RULES : undefined),
       ...extra.rules,
       ...complexityRules(options.complexity),
     },
