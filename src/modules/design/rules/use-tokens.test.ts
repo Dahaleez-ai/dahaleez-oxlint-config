@@ -1,6 +1,11 @@
 import { ruleTester } from "../../../../test/rule-tester.ts"
 import { useTokens } from "./use-tokens.ts"
 
+const families = {
+  bg: ["surface", "brand-legacy"],
+  "bg-brand": ["action"],
+  gap: ["section"],
+}
 const color = { messageId: "color" }
 const scale = { messageId: "scale" }
 const kit =
@@ -9,6 +14,25 @@ const base = 'const base = "inline-flex " + "text-[13px]"; '
 
 ruleTester("tsx").run("use-tokens", useTokens, {
   valid: [
+    '<div className="bg-unconfigured text-invented" />',
+    {
+      code: '<main className="md:!bg-surface/70 hover:bg-brand-action! gap-4 -gap-section text-unconfigured bg-(--image) bg-[var(--ink)] [background:var(--fill)]" />',
+      options: [{ families }],
+    },
+    {
+      code: '<main className={`bg-brand-${tone} ${variant}bg-partial ${extra}`} />; <div className={"bg-prefix" + name} />',
+      options: [{ families }],
+    },
+    {
+      code: '<div className="bg-permitted bg-old" />',
+      options: [
+        {
+          families,
+          allow: ["bg-permitted", "bg-old"],
+          replace: { "bg-old": "bg-action" },
+        },
+      ],
+    },
     '<main className="bg-surface text-primary border-muted p-2 md:text-sm w-[var(--width)] text-[color:var(--ink)]" />',
     'const note = "text-[13px]"; const copy = { label: "bg-red-500" }; <div title={note} />',
     'const label = "text-[13px]"; <div className={cn(label === "bg-red-500" && "block", format("text-[13px]"), { flex: "bg-blue-500" })} />',
@@ -23,6 +47,31 @@ ruleTester("tsx").run("use-tokens", useTokens, {
     },
   ],
   invalid: [
+    {
+      code: '<div className="text-2xl text-3xl/7 text-[length:var(--size)]" />',
+      options: [{ families: { text: ["2xl"] } }],
+      errors: [{ messageId: "unknown", data: { token: "text-3xl/7" } }],
+    },
+    {
+      code: "<div className={`bg-missing bg-prefix${value} ${more}bg-suffix gap-unknown`} />",
+      options: [{ families }],
+      errors: [
+        { messageId: "unknown", data: { token: "bg-missing" } },
+        { messageId: "unknown", data: { token: "gap-unknown" } },
+      ],
+    },
+    {
+      code: '<div className="hover:!bg-missing/50 bg-brand-legacy gap-bad!" />',
+      options: [{ families }],
+      errors: ["hover:!bg-missing/50", "bg-brand-legacy", "gap-bad!"].map(
+        (token) => ({ messageId: "unknown", data: { token } })
+      ),
+    },
+    {
+      code: `${kit}KitToggle(h, {}).class("bg-old gap-missing")`,
+      options: [{ families, replace: { "bg-old": "bg-surface" } }],
+      errors: [{ messageId: "replace" }, { messageId: "unknown" }],
+    },
     {
       code: 'const styles = { row: { small: "h-[19px]" } }; const classes = "ring-[5px]"',
       errors: [scale, scale],

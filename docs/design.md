@@ -1,6 +1,6 @@
 # Design checks for JSX and Effect UI
 
-`design()` adds seven checks to your Oxlint config. It leaves the base
+`design()` enables 48 checks at error severity in your Oxlint config. It leaves the base
 preset's environment, library detection and type checking in place.
 No theme file, component catalog or Tailwind installation is required.
 
@@ -20,21 +20,45 @@ For Effect UI, import `effect` from `dahaleez-oxlint-config/effect` and use
 
 ## What runs by default
 
-| Rule | Example finding | Suggested change |
-| --- | --- | --- |
-| `use-tokens` | `bg-red-500`, `text-[#222]`, `px-[13px]` | Use a semantic color or scale utility from the project. |
-| `no-static-styles` | `style={{ padding: 8, width }}` | Move fixed padding into a class. Keep the runtime width. |
-| `no-viewport-width` | `w-screen` or `min-w-screen` | Fit the containing block with `w-full` or `min-w-full`. |
-| `require-visible-focus` | `focus:outline-none` | Keep the outline or add a focus ring or outline width. |
-| `require-motion-preference` | `animate-spin` or `scroll-smooth` | Add `motion-safe:` or a `motion-reduce:` fallback. |
-| `require-static-classes` | `"p-" + size` | Choose between complete class names. |
-| `use-logical-classes` | `ml-2 text-left` | Use `ms-2 text-start` so the UI mirrors in RTL. |
+The [46 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
+are on. The latter keep their existing IDs so an element checked by React
+and design receives one finding per rule. No other linter or executable
+is needed. Rules that require project facts wait for those facts. For
+example, a native button is a valid control until your policy declares a replacement.
 
-The first five rules and the opt-in `component-contracts` rule live in
-[`@dahaleez/design`](rules/design.md). The last two reuse the
-[`@dahaleez/tailwind`](rules/tailwind.md) IDs with `ui: true` for additional
-builder coverage. Oxlint runs each ID once when React also enables it.
-`design()` leaves `prefer-cn` to React.
+| Area | What the preset looks for |
+| --- | --- |
+| Tokens and styles | Raw palettes and color literals, numeric arbitrary utilities, split class names, fixed inline styles, physical side utilities and undefined variables in a known inventory. |
+| Components | Disallowed imports, unapproved variants, parent and part relationships, restyling, icon sources, overlay unmounts, early exit content and missing placeholders under declared contracts. |
+| Accessibility | Removed focus indicators, non-keyboard focus ring policies, icon glyphs, missing dialog names, and broken submit references in complete document trees. |
+| Layout | Flex truncation, wrapped spacing, fixed dimensions, image distortion, nested radii, sticky grid alignment, scroll and overflow behavior, viewport units, and mobile text input sizing. |
+| Styling and typography | Background fallbacks, repeated images, hover alternatives, numeric slots, Arabic and Latin tracking policies, and control cursor and text selection. |
+| Motion | Reduced motion, transition budgets, transform origins, blur, and declared label, icon and interruptibility policies. |
+| Referenced CSS | Root scrollbar gutters, hover guards, background images, theme declarations and custom property references. |
+
+### Adjust the defaults
+
+```ts
+design({
+  motion: { maxDurationMs: 400 },
+  typography: { minMobileInputSize: 16 },
+  maxBlurPx: 20,
+  definedVariables: ["--external-ink"],
+  off: ["no-viewport-width"],
+})
+```
+
+The default transition limit is 300 ms. The blur limit is 20 px. Text
+inputs should be at least 16 px on mobile. A control with a known target
+below 24 px needs an expanded hit area. These calculations use conventional
+utility scales and a 16 px rem. The hit area check cannot measure a browser.
+
+Set `fixedTracks: true` for grids that must reserve empty tracks. This
+selects auto-fill over auto-fit. Use `restrictApplicationStyling: true`
+in a scope where all styling belongs in primitives. This rejects direct
+styling of uncontracted elements, including recognized DOM mutations.
+Use `publicModules: ["@app/ui", "@app/ui/icons"]` to restrict deeper
+implementation imports while allowing those two public entry points.
 
 ## Tell agents which utilities and components to use
 
@@ -91,9 +115,83 @@ export default defineConfig({
   applies to every linted file. Exclude primitive definitions where raw
   elements or values are intentional. Other presets still run there.
 - Use `off: ["no-viewport-width"]` to omit a check from this preset.
-  Scoped settings use an Oxlint override, which takes precedence over
-  top-level rules. If React independently enables a shared rule, omitting
+  Scoped settings and the two shared class checks use Oxlint overrides,
+  which take precedence over top-level rules. This keeps Effect UI checks
+  active in either preset order. If React independently enables a shared rule, omitting
   it from `design()` leaves React's setting in place.
+
+## Composition and interaction contracts
+
+```ts
+const title = { name: "PanelTitle", from: "@app/ui" }
+const panel = { name: "Panel", from: "@app/ui" }
+
+design({
+  components: [
+    { ...panel, dialogTitle: title, persistent: true, retainOnExit: true },
+    { ...title, parent: panel },
+    {
+      name: "Save",
+      from: "@app/ui",
+      allowClassGroups: ["placement"],
+      allowUtilities: ["w-full"],
+      forbidUtilities: ["z-*"],
+      strict: true,
+      maxDurationMs: 180,
+    },
+  ],
+})
+```
+
+- `dialogTitle` permits an accessible label as an alternative to a title.
+  Add `requiredParts: [title]` when a visible part must always appear.
+  `parent` identifies the required ancestor by source and export name.
+  `persistent` and `retainOnExit` protect the lifetime of a controlled
+  overlay. `loadingPlaceholder` names the expected initial loading component.
+- `strict` rejects unresolved prop spreads and opaque class or variant values.
+  Use `allowClassGroups` for placement or layout. Placement covers margin,
+  alignment, order, spans, positioning and stacking. Layout covers display,
+  flex, grid, gaps and sizing. Utilities can be exact names or end in
+  `*`. A forbidden utility wins. `allowStyle` controls inline style separately.
+- Component policies include `focusVisible`, `minHitAreaPx`, `cursor`,
+  `disableLabelSelection`, `customScrollbar`, `tabularNumerals` and
+  `tracking: { latin: ["tracking-tight"], arabic: ["tracking-normal"] }`.
+  Mark numeric slots with `data-numeric`. `iconOnly` and `icon` control
+  glyphs and direct children. For example, use
+  `icon: { sources: ["@app/icons"], sizes: [16, 20], slots: ["start"] }`.
+- `triggerOrigin`, `interruptible`, `iconSwap` and `textSwap` describe
+  component-specific motion behavior. A preference for reduced motion
+  takes priority over decorative effects.
+- `tokens.families` maps a utility prefix to the exhaustive list of named
+  suffixes it permits, such as `{ "bg-brand": ["primary", "quiet"] }`.
+  The longest prefix wins. Only close a family if its inventory is complete.
+
+## Shared package policy
+
+With no additional config file, the preset can read `dahaleez.design`
+from the working directory's package.json when Oxlint loads the config.
+
+```json
+{
+  "dahaleez": {
+    "design": {
+      "files": ["src/**"],
+      "excludeFiles": ["src/primitives/**"],
+      "publicModules": ["@app/ui"],
+      "protectedRules": ["use-tokens"],
+      "components": [{ "name": "Button", "from": "@app/ui", "replaces": ["button"] }]
+    }
+  }
+}
+```
+
+The preset merges components by source and export, applying explicit fields
+last. Variant groups merge by prop, and explicit arrays replace inherited
+arrays. A conflicting preset file scope or disabling a protected rule via
+`off` fails configuration. This protects against accidental configuration
+drift within the preset. Oxlint cannot detect its own removal, changes to
+the package policy, downstream overrides or files outside its invocation.
+For workspaces with distinct contracts, use explicit scoped configuration.
 
 ## What the checks can see
 
@@ -115,12 +213,19 @@ values it cannot resolve.
 
 These are syntax checks. The HTML builder convention is `h.tag` on a
 parameter or an ambient helper. Kit calls resolve through imports from
-`effect/ui/kit` or its subpaths. The checks do not evaluate other modules,
-spread props, runtime variant values, CSS variables or a compiled theme.
-The token rule recognizes common palette utilities, literal CSS colors
-and numeric arbitrary values on common utility families. It cannot prove
-that a named utility exists. The focus and motion checks look for companion
-classes in the same expression. They cannot establish which branches
-render together, compute contrast, or verify the resulting layout or
-motion. Test the rendered UI in both directions, with keyboard navigation
-and reduced motion enabled.
+`effect/ui/kit` or its subpaths. The class reader can follow direct relative
+imports of simple constants and literal maps. It skips unresolved imports,
+computed runtime values and re-exports. It never executes the imported code.
+
+The stylesheet rule follows local relative CSS imports and unconditional
+CSS imports within them. It reports the origin and CSS location. It reads
+up to 32 import attempts, 256 KiB per file, 1 MiB per module and 48 nesting
+levels. Incomplete graphs defer unknown variable checks. Use
+`definedVariables` for host-supplied values. Standalone, unreferenced
+stylesheets and computed theme values remain outside this check.
+
+The preset cannot verify actual contrast, rendered layout, animation
+timing or keyboard behavior. Component rules can defer incomplete views,
+unknown wrappers and portal content. Form ID checks require an inspectable
+html or body tree. Check the rendered UI in both directions with keyboard
+navigation and reduced motion enabled.

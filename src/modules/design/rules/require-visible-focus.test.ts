@@ -12,6 +12,14 @@ ruleTester("tsx").run("require-visible-focus", requireVisibleFocus, {
   ],
   invalid: [
     {
+      code: '<button className={active ? "outline-none" : "focus-visible:ring-2"} />',
+      errors: [focus],
+    },
+    {
+      code: 'h.button.class("outline-hidden md:focus-visible:ring-2")',
+      errors: [focus],
+    },
+    {
       code: '<button className="focus:outline-none focus:ring-0" />',
       errors: [focus],
     },

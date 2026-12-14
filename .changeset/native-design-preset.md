@@ -2,4 +2,4 @@
 "dahaleez-oxlint-config": minor
 ---
 
-Add `design()` for JSX and Effect UI. Check design tokens, fixed inline styles, logical spacing, layout, focus and motion. Configure preferred component imports, variants and styling contracts per project.
+Add `design()` for JSX and Effect UI with 48 Oxlint checks enabled by default. Configure component composition, styling permissions, token families, motion limits and workspace scope. Check responsive layouts, accessible names, interaction states and imported local stylesheets.

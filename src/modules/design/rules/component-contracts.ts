@@ -1,16 +1,30 @@
 import { defineRule } from "@oxlint/plugins"
 import type { ESTree, Rule } from "@oxlint/plugins"
 
-import { keyName, memberName, staticString } from "../../../lib/ast.ts"
-import { htmlTag, jsxValue } from "../../../lib/ui.ts"
-import { resolveConst } from "../../effect/internal/bindings.ts"
+import { htmlTag } from "../../../lib/ui.ts"
 import { intrinsicTag } from "../../react/internal/jsx.ts"
+import { CLASS_ATTRIBUTE } from "../../tailwind/internal/classes.ts"
 import {
-  attributeName,
-  CLASS_ATTRIBUTE,
-} from "../../tailwind/internal/classes.ts"
-import { componentUses, isContract } from "../internal/components.ts"
+  componentSchema,
+  componentUses,
+  isContract,
+} from "../internal/components.ts"
 import type { ComponentContract } from "../internal/components.ts"
+import { contractProps } from "../internal/contract-props.ts"
+import { contractValues, permitsUtility } from "../internal/contract-values.ts"
+import { utility } from "../internal/utilities.ts"
+
+const stylingAllowed = (contract: ComponentContract, prop: string): boolean => {
+  if (prop === "style") {
+    return (contract.allowStyle ?? contract.allowRestyling) === true
+  }
+  return (
+    !CLASS_ATTRIBUTE.test(prop) ||
+    contract.allowRestyling === true ||
+    contract.allowClassGroups !== undefined ||
+    contract.allowUtilities !== undefined
+  )
+}
 
 export const componentContracts: Rule = defineRule({
   meta: {
@@ -19,53 +33,21 @@ export const componentContracts: Rule = defineRule({
       description:
         "Use configured component imports, supported variants and public styling contracts.",
     },
-    schema: [
-      {
-        type: "array",
-        items: {
-          type: "object",
-          required: ["name", "from"],
-          additionalProperties: false,
-          properties: {
-            name: { type: "string" },
-            from: { type: "string" },
-            replaces: {
-              type: "array",
-              items: {
-                oneOf: [
-                  { type: "string" },
-                  {
-                    type: "object",
-                    required: ["name", "from"],
-                    additionalProperties: false,
-                    properties: {
-                      name: { type: "string" },
-                      from: { type: "string" },
-                    },
-                  },
-                ],
-              },
-            },
-            variants: {
-              type: "object",
-              additionalProperties: {
-                type: "array",
-                items: { type: "string" },
-                minItems: 1,
-              },
-            },
-            allowRestyling: { type: "boolean" },
-          },
-        },
-      },
-    ],
+    schema: [{ type: "array", items: componentSchema }],
     messages: {
       prefer:
         'Use `{{name}}` here. Import it with `import { {{name}} } from "{{from}}"`.',
+      preferDefault: 'Use the default component export from "{{from}}" here.',
       variant:
         "Use a supported `{{prop}}` on `{{name}}` from `{{from}}`. Choose {{allowed}}.",
       restyle:
         "Remove `{{prop}}` on `{{name}}` imported from `{{from}}`. {{guidance}}",
+      utility:
+        "Remove `{{token}}` from `{{prop}}` on `{{name}}`. Use an allowed utility or change the shared component.",
+      spread:
+        "Pass explicit props or a statically known object to `{{name}}` so its contract can be checked.",
+      opaque:
+        "Use a literal or a finite choice of complete values for `{{prop}}` on `{{name}}`.",
     },
   },
   createOnce(context) {
@@ -75,7 +57,11 @@ export const componentContracts: Rule = defineRule({
       node: ESTree.Node,
       { name, from }: ComponentContract
     ): void => {
-      context.report({ node, messageId: "prefer", data: { name, from } })
+      if (name === "default") {
+        context.report({ node, messageId: "preferDefault", data: { from } })
+      } else {
+        context.report({ node, messageId: "prefer", data: { name, from } })
+      }
     }
 
     const intrinsic = (node: ESTree.Node, tag: string): void => {
@@ -94,10 +80,8 @@ export const componentContracts: Rule = defineRule({
       input: ESTree.Node | null
     ): void => {
       const { name, from, variants } = contract
-      if (
-        contract.allowRestyling !== true &&
-        (CLASS_ATTRIBUTE.test(prop) || prop === "style")
-      ) {
+      const classes = CLASS_ATTRIBUTE.test(prop)
+      if (!stylingAllowed(contract, prop)) {
         const names = Object.keys(variants ?? {})
         const guidance =
           names.length === 0
@@ -111,53 +95,32 @@ export const componentContracts: Rule = defineRule({
         return
       }
       const values = variants?.[prop]
-      if (!Array.isArray(values)) {
+      if (!classes && !Array.isArray(values)) {
         return
       }
-      const value =
-        input === null ? "true" : staticString(resolveConst(context, input))
-      if (value !== undefined && !values.includes(value)) {
-        context.report({
-          node,
-          messageId: "variant",
-          data: { name, from, prop, allowed: values.join(", ") },
-        })
+      const { known, opaque } =
+        input === null
+          ? { known: ["true"], opaque: false }
+          : contractValues(context, input, classes ? "class" : "variant")
+      if (opaque && contract.strict === true) {
+        context.report({ node, messageId: "opaque", data: { name, prop } })
       }
-    }
-
-    const inspectCall = (
-      node: ESTree.CallExpression,
-      contract: ComponentContract
-    ): void => {
-      for (const arg of node.arguments) {
-        const options = resolveConst(context, arg)
-        if (options.type !== "ObjectExpression") {
-          continue
-        }
-        for (const part of options.properties) {
-          if (part.type === "Property") {
-            const prop = keyName(part.key, part.computed)
-            if (prop !== undefined) {
-              check(contract, prop, part, part.value)
-            }
+      for (const token of known) {
+        if (classes) {
+          if (!permitsUtility(contract, utility(node, token))) {
+            context.report({
+              node,
+              messageId: "utility",
+              data: { name, prop, token },
+            })
           }
-        }
-      }
-      let current = node
-      while (
-        current.parent.type === "MemberExpression" &&
-        current.parent.object === current &&
-        current.parent.parent.type === "CallExpression" &&
-        current.parent.parent.callee === current.parent
-      ) {
-        const { property } = current.parent
-        const method = memberName(current.parent)
-        current = current.parent.parent
-        const [key] = current.arguments
-        const prop =
-          method === "attr" && key !== undefined ? staticString(key) : method
-        if (prop === "class" || prop === "style") {
-          check(contract, prop, property, null)
+        } else if (values !== undefined && !values.includes(token)) {
+          context.report({
+            node,
+            messageId: "variant",
+            data: { name, from, prop, allowed: values.join(", ") },
+          })
+          break
         }
       }
     }
@@ -183,14 +146,22 @@ export const componentContracts: Rule = defineRule({
             continue
           }
           const { parent } = use.node
-          if (parent?.type === "CallExpression" && parent.callee === use.node) {
-            inspectCall(parent, use.contract)
-          }
-          if (parent?.type === "JSXOpeningElement") {
-            for (const attr of parent.attributes) {
-              if (attr.type === "JSXAttribute") {
-                check(use.contract, attributeName(attr), attr, jsxValue(attr))
+          if (
+            (parent?.type === "CallExpression" && parent.callee === use.node) ||
+            (parent?.type === "JSXOpeningElement" && parent.name === use.node)
+          ) {
+            const { contract } = use
+            const props = contractProps(context, parent, (spread) => {
+              if (contract.strict === true) {
+                context.report({
+                  node: spread,
+                  messageId: "spread",
+                  data: { name: contract.name },
+                })
               }
+            })
+            for (const prop of props) {
+              check(contract, prop.name, prop.node, prop.value)
             }
           }
         }

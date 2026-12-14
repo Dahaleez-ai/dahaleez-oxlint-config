@@ -1,0 +1,196 @@
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  openSync,
+  readSync,
+  realpathSync,
+  statSync,
+} from "node:fs"
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path"
+
+import type { ESTree } from "@oxlint/plugins"
+import { parse } from "postcss"
+import type { ChildNode } from "postcss"
+
+export interface StylesheetImport {
+  readonly source: ESTree.Node
+  readonly path: string
+}
+
+export interface Stylesheet extends StylesheetImport {
+  readonly nodes: ReadonlyArray<ChildNode>
+}
+
+interface Stylesheets {
+  readonly files: ReadonlyArray<Stylesheet>
+  readonly complete: boolean
+}
+
+const MAX_FILES = 32
+const MAX_BYTES = 256 * 1024
+const MAX_TOTAL_BYTES = 1024 * 1024
+
+const local = (root: string, path: string): boolean => {
+  const name = relative(root, path)
+  return (
+    !isAbsolute(name) &&
+    name !== ".." &&
+    !name.startsWith(`..${sep}`) &&
+    !name.split(sep).includes("node_modules") &&
+    name.endsWith(".css")
+  )
+}
+
+const read = (path: string, remaining: number): Buffer | undefined => {
+  const stat = statSync(path)
+  if (!stat.isFile() || stat.size > Math.min(MAX_BYTES, remaining)) {
+    return undefined
+  }
+  const file = openSync(
+    path,
+    constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW
+  )
+  try {
+    const opened = fstatSync(file)
+    if (
+      !opened.isFile() ||
+      opened.dev !== stat.dev ||
+      opened.ino !== stat.ino
+    ) {
+      return undefined
+    }
+    const buffer = Buffer.alloc(stat.size + 1)
+    return readSync(file, buffer) === stat.size
+      ? buffer.subarray(0, stat.size)
+      : undefined
+  } finally {
+    closeSync(file)
+  }
+}
+
+const flatten = (
+  children: ReadonlyArray<ChildNode>,
+  nodes: Array<ChildNode>,
+  depth = 0
+): boolean => {
+  if (depth > 48) {
+    return false
+  }
+  for (const child of children) {
+    nodes.push(child)
+    if (
+      (child.type === "rule" || child.type === "atrule") &&
+      child.nodes &&
+      !flatten(child.nodes, nodes, depth + 1)
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+// why: A conditional import can itself guard hover. Leave those styles opaque.
+const cssImport = (params: string): string | undefined => {
+  const target = params.replace(/\s+layer(?:\([\w.-]+\))?$/iu, "")
+  const url = /^url\((.*)\)$/isu.exec(target)?.[1]?.trim()
+  const quoted = /^(["'])([^"']+)\1$/u.exec(url ?? target)
+  const path = quoted?.[2] ?? url
+  return path !== undefined &&
+    path.endsWith(".css") &&
+    !/^[\\/]|[:?#\\'"]/u.test(path)
+    ? path
+    : undefined
+}
+
+const enqueueImports = (
+  nodes: ReadonlyArray<ChildNode>,
+  origin: StylesheetImport,
+  pending: Array<StylesheetImport>
+): boolean => {
+  let complete = true
+  for (const node of nodes) {
+    if (node.type !== "atrule") {
+      continue
+    }
+    if (node.name === "reference") {
+      complete = false
+    }
+    if (node.name.toLowerCase() === "import") {
+      const path = cssImport(node.params)
+      if (path === undefined || pending.length >= MAX_FILES) {
+        complete = false
+      } else {
+        pending.push({
+          source: origin.source,
+          path: resolve(dirname(origin.path), path),
+        })
+      }
+    }
+  }
+  return complete
+}
+
+/** Read a fresh, bounded graph per linted module. Unreadable imports leave token definitions open. */
+export const stylesheets = (
+  cwd: string,
+  filename: string,
+  imports: ReadonlyArray<StylesheetImport>
+): Stylesheets => {
+  const files: Array<Stylesheet> = []
+  const seen = new Set<string>()
+  let remaining = MAX_TOTAL_BYTES
+  let complete = imports.length <= MAX_FILES
+  let root: string
+  try {
+    root = realpathSync(cwd)
+  } catch {
+    return { files, complete: false }
+  }
+
+  const pending = imports.slice(0, MAX_FILES).map(({ source, path }) => ({
+    source,
+    path: resolve(dirname(resolve(cwd, filename)), path),
+  }))
+  for (const { source, path } of pending) {
+    try {
+      if (!local(cwd, path)) {
+        complete = false
+        continue
+      }
+      const canonical = realpathSync(path)
+      if (!local(root, canonical)) {
+        complete = false
+        continue
+      }
+      if (seen.has(canonical)) {
+        continue
+      }
+      seen.add(canonical)
+      const css = read(canonical, remaining)
+      if (!css) {
+        complete = false
+        continue
+      }
+      remaining -= css.byteLength
+      // why: PostCSS must never follow a sourceMappingURL from project CSS.
+      const sheet = parse(css, { from: canonical, map: false })
+      const nodes: Array<ChildNode> = []
+      if (!flatten(sheet.nodes, nodes)) {
+        complete = false
+        continue
+      }
+      files.push({
+        source,
+        path: relative(cwd, path).split(sep).join("/"),
+        nodes,
+      })
+      if (!enqueueImports(sheet.nodes, { source, path }, pending)) {
+        complete = false
+      }
+    } catch {
+      complete = false
+    }
+  }
+  return { files, complete }
+}

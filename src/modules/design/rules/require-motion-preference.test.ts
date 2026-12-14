@@ -12,6 +12,14 @@ ruleTester("tsx").run("require-motion-preference", requireMotionPreference, {
   ],
   invalid: [
     {
+      code: 'h.div.class(active ? "animate-spin" : "motion-reduce:animate-none")',
+      errors: [motion],
+    },
+    {
+      code: '<div className="animate-spin md:motion-reduce:animate-none"/>',
+      errors: [motion],
+    },
+    {
       code: '<div className="md:animate-bounce" />',
       errors: [
         {

@@ -5,6 +5,7 @@ import type {
   VisitorWithHooks,
 } from "@oxlint/plugins"
 
+import { ancestors, contains } from "../../../lib/ast.ts"
 import { classVisitor } from "../../tailwind/internal/class-values.ts"
 
 export interface Utility {
@@ -15,7 +16,7 @@ export interface Utility {
 }
 
 /** A colon in an arbitrary variant or a typed CSS value is not a variant separator. */
-const utility = (node: ESTree.Node, token: string): Utility => {
+export const utility = (node: ESTree.Node, token: string): Utility => {
   let depth = 0
   let start = 0
   for (let index = 0; index < token.length; index += 1) {
@@ -34,6 +35,46 @@ const utility = (node: ESTree.Node, token: string): Utility => {
     variants: token.slice(0, start),
     base: token.slice(start).replaceAll(/^!|!$/gu, ""),
   }
+}
+
+/** A conditional companion must cover the branch where the utility applies. */
+export const covers = (
+  target: ESTree.Node,
+  companion: ESTree.Node
+): boolean => {
+  if (target === companion) {
+    return true
+  }
+  for (const parent of ancestors(companion)) {
+    if (
+      parent.type === "JSXAttribute" ||
+      parent.type === "VariableDeclarator" ||
+      parent.type === "ExpressionStatement"
+    ) {
+      break
+    }
+    if (
+      parent.type === "ConditionalExpression" &&
+      !contains(
+        contains(parent.consequent, companion)
+          ? parent.consequent
+          : parent.alternate,
+        target
+      )
+    ) {
+      return false
+    }
+    if (
+      parent.type === "LogicalExpression" &&
+      !contains(
+        contains(parent.right, companion) ? parent.right : parent.left,
+        target
+      )
+    ) {
+      return false
+    }
+  }
+  return true
 }
 
 export const utilities = (

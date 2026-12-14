@@ -1,24 +1,105 @@
 import { defineManifest } from "../../lib/compose.ts"
 import type { ModuleManifest } from "../../lib/types.ts"
 
-export const designManifest: ModuleManifest<
-  | "use-tokens"
-  | "no-static-styles"
-  | "no-viewport-width"
-  | "require-motion-preference"
-  | "require-visible-focus"
+export type DesignRule =
+  | "animation-duration"
+  | "application-styling"
+  | "component-boundaries"
   | "component-contracts"
-> = defineManifest({
+  | "concentric-radius"
+  | "contain-overlay-scroll"
+  | "exit-content"
+  | "form-ownership"
+  | "icon-identity"
+  | "icon-swap"
+  | "input-font-size"
+  | "interruptible-animation"
+  | "label-selection"
+  | "letter-spacing"
+  | "loading-placeholder"
+  | "max-blur"
+  | "min-hit-area"
+  | "no-forced-scrollbars"
+  | "no-icon-glyphs"
+  | "no-static-styles"
+  | "no-static-viewport-height"
+  | "no-stretched-sticky"
+  | "no-viewport-width"
+  | "overlay-lifetime"
+  | "pointer-cursor"
+  | "prefer-auto-fill"
+  | "prefer-min-size"
+  | "require-background-fallback"
+  | "require-background-repeat"
+  | "require-custom-scrollbar"
+  | "require-flex-min-size"
+  | "require-focus-visible"
+  | "require-hover-alternative"
+  | "require-image-fit"
+  | "require-motion-preference"
+  | "require-parent"
+  | "require-parts"
+  | "require-scroll-padding"
+  | "require-variable-fallback"
+  | "require-visible-focus"
+  | "require-wrap-gap"
+  | "stylesheet-policy"
+  | "tabular-numerals"
+  | "text-swap"
+  | "transform-origin"
+  | "use-tokens"
+
+export const designManifest: ModuleManifest<DesignRule> = defineManifest({
   name: "@dahaleez/design",
   plugin: new URL("./plugin.js", import.meta.url).href,
   enabledWhen:
-    "always on, with component contracts enabled by project configuration",
+    "enabled by design() unless excluded, with project contracts applied where declared",
   rules: {
-    "use-tokens": {},
+    "animation-duration": {},
+    "application-styling": {},
+    "component-boundaries": {},
+    "component-contracts": {},
+    "concentric-radius": {},
+    "contain-overlay-scroll": {},
+    "exit-content": {},
+    "form-ownership": {},
+    "icon-identity": {},
+    "icon-swap": {},
+    "input-font-size": {},
+    "interruptible-animation": {},
+    "label-selection": {},
+    "letter-spacing": {},
+    "loading-placeholder": {},
+    "max-blur": {},
+    "min-hit-area": {},
+    "no-forced-scrollbars": {},
+    "no-icon-glyphs": {},
     "no-static-styles": {},
+    "no-static-viewport-height": {},
+    "no-stretched-sticky": {},
     "no-viewport-width": {},
+    "overlay-lifetime": {},
+    "pointer-cursor": {},
+    "prefer-auto-fill": {},
+    "prefer-min-size": {},
+    "require-background-fallback": {},
+    "require-background-repeat": {},
+    "require-custom-scrollbar": {},
+    "require-flex-min-size": {},
+    "require-focus-visible": {},
+    "require-hover-alternative": {},
+    "require-image-fit": {},
     "require-motion-preference": {},
+    "require-parent": {},
+    "require-parts": {},
+    "require-scroll-padding": {},
+    "require-variable-fallback": {},
     "require-visible-focus": {},
-    "component-contracts": { defaultOff: true },
+    "require-wrap-gap": {},
+    "stylesheet-policy": {},
+    "tabular-numerals": {},
+    "text-swap": {},
+    "transform-origin": {},
+    "use-tokens": {},
   },
 })

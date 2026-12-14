@@ -1,43 +1,176 @@
-import type { Context, ESTree } from "@oxlint/plugins"
+import type { Context, ESTree, RuleOptionsSchema } from "@oxlint/plugins"
 
 import { isPlainObject } from "../../../lib/decode.ts"
 import { importUses } from "../../react/internal/react-imports.ts"
+import { compositionProperties, isCompositionContract } from "./composition.ts"
+import type { CompositionContract } from "./composition.ts"
 
 interface ComponentImport {
   readonly name: string
   readonly from: string
 }
 
-export interface ComponentContract extends ComponentImport {
+export interface ComponentContract extends CompositionContract {
   /** Intrinsic tags and imports this component replaces. */
   readonly replaces?: ReadonlyArray<string | ComponentImport>
   readonly variants?: Readonly<Record<string, ReadonlyArray<string>>>
-  /** Permit class and style overrides. Defaults to false. */
+  /** Require inspectable prop spreads, variant values and complete classes. */
+  readonly strict?: boolean
+  /** Default permission for classes and styles. Defaults to false. */
   readonly allowRestyling?: boolean
+  /** Override style permission independently of class permissions. */
+  readonly allowStyle?: boolean
+  /** Limit allowed classes to these groups and allowUtilities. */
+  readonly allowClassGroups?: ReadonlyArray<"placement" | "layout">
+  /** Exact utilities or prefixes ending in * (with or without variants). */
+  readonly allowUtilities?: ReadonlyArray<string>
+  /** Deny even if a group or another permission would allow the utility. */
+  readonly forbidUtilities?: ReadonlyArray<string>
+  readonly customScrollbar?: boolean
+  readonly focusVisible?: boolean
+  readonly minHitAreaPx?: number
+  readonly cursor?: "pointer" | "default"
+  readonly disableLabelSelection?: boolean
+  readonly tabularNumerals?: boolean
+  readonly tracking?: {
+    readonly latin?: ReadonlyArray<string>
+    readonly arabic?: ReadonlyArray<string>
+  }
+  readonly triggerOrigin?: boolean
+  readonly iconSwap?: boolean
+  readonly textSwap?: boolean
+  readonly interruptible?: boolean
+  readonly maxDurationMs?: number
+}
+
+type Schema = Exclude<RuleOptionsSchema, boolean | Array<unknown>>
+
+const name: Schema = { type: "string", minLength: 1 }
+
+const strings: Schema = { type: "array", items: name }
+
+const componentImport: Schema = {
+  type: "object",
+  required: ["name", "from"],
+  additionalProperties: false,
+  properties: { name, from: name },
+}
+
+export const componentSchema: Schema = {
+  ...componentImport,
+  properties: {
+    ...componentImport.properties,
+    ...compositionProperties,
+    replaces: { type: "array", items: { oneOf: [name, componentImport] } },
+    variants: {
+      type: "object",
+      additionalProperties: { ...strings, minItems: 1 },
+    },
+    strict: { type: "boolean" },
+    allowRestyling: { type: "boolean" },
+    allowStyle: { type: "boolean" },
+    allowClassGroups: {
+      type: "array",
+      items: { enum: ["placement", "layout"] },
+    },
+    allowUtilities: strings,
+    forbidUtilities: strings,
+    customScrollbar: { type: "boolean" },
+    focusVisible: { type: "boolean" },
+    minHitAreaPx: { type: "number", minimum: 0, exclusiveMinimum: true },
+    cursor: { enum: ["pointer", "default"] },
+    disableLabelSelection: { type: "boolean" },
+    tabularNumerals: { type: "boolean" },
+    tracking: {
+      type: "object",
+      additionalProperties: false,
+      properties: { latin: strings, arabic: strings },
+    },
+    triggerOrigin: { type: "boolean" },
+    iconSwap: { type: "boolean" },
+    textSwap: { type: "boolean" },
+    interruptible: { type: "boolean" },
+    maxDurationMs: { type: "number", minimum: 0 },
+  },
 }
 
 const isImport = (value: unknown): value is ComponentImport =>
   isPlainObject(value) &&
+  Object.keys(value).length === 2 &&
   "name" in value &&
   typeof value.name === "string" &&
+  value.name.length > 0 &&
   "from" in value &&
-  typeof value.from === "string"
+  typeof value.from === "string" &&
+  value.from.length > 0
+
+const isStrings = (value: unknown): value is ReadonlyArray<string> =>
+  Array.isArray(value) &&
+  value.every((item: unknown) => typeof item === "string" && item.length > 0)
+
+const validField = (key: string, field: unknown): boolean => {
+  switch (key) {
+    case "name":
+    case "from":
+      return typeof field === "string" && field.length > 0
+    case "replaces":
+      return (
+        Array.isArray(field) &&
+        field.every((item: unknown) =>
+          typeof item === "string" ? item.length > 0 : isImport(item)
+        )
+      )
+    case "variants":
+      return (
+        isPlainObject(field) &&
+        Object.values(field).every(
+          (items: unknown) => isStrings(items) && items.length > 0
+        )
+      )
+    case "tracking":
+      return (
+        isPlainObject(field) &&
+        Object.entries(field).every(
+          ([script, items]: [string, unknown]) =>
+            (script === "latin" || script === "arabic") && isStrings(items)
+        )
+      )
+    case "allowClassGroups":
+      return (
+        isStrings(field) &&
+        field.every((group) => group === "placement" || group === "layout")
+      )
+    case "allowUtilities":
+    case "forbidUtilities":
+      return isStrings(field)
+    default:
+      return validPreference(key, field)
+  }
+}
+
+const validPreference = (key: string, field: unknown): boolean => {
+  if (key === "cursor") {
+    return field === "pointer" || field === "default"
+  }
+  if (key === "minHitAreaPx" || key === "maxDurationMs") {
+    return (
+      typeof field === "number" &&
+      Number.isFinite(field) &&
+      (key === "minHitAreaPx" ? field > 0 : field >= 0)
+    )
+  }
+  return (
+    Object.hasOwn(compositionProperties, key) ||
+    (componentSchema.properties?.[key]?.type === "boolean" &&
+      typeof field === "boolean")
+  )
+}
 
 export const isContract = (value: unknown): value is ComponentContract =>
-  isImport(value) &&
-  (!("replaces" in value) ||
-    (Array.isArray(value.replaces) &&
-      value.replaces.every(
-        (item: unknown) => typeof item === "string" || isImport(item)
-      ))) &&
-  (!("variants" in value) ||
-    (isPlainObject(value.variants) &&
-      Object.values(value.variants).every(
-        (items: unknown) =>
-          Array.isArray(items) &&
-          items.every((item: unknown) => typeof item === "string")
-      ))) &&
-  (!("allowRestyling" in value) || typeof value.allowRestyling === "boolean")
+  isCompositionContract(value) &&
+  Object.entries(value).every(([key, field]: [string, unknown]) =>
+    validField(key, field)
+  )
 
 interface Match {
   readonly contract: ComponentContract
@@ -46,6 +179,32 @@ interface Match {
 
 interface ComponentUse extends Match {
   readonly node: ESTree.Node
+}
+
+const includeAliases = (context: Context, uses: Array<ComponentUse>): void => {
+  const visited = new Set<ESTree.VariableDeclarator>()
+  for (const use of uses) {
+    const { parent } = use.node
+    if (
+      use.replaced ||
+      parent?.type !== "VariableDeclarator" ||
+      parent.init !== use.node ||
+      parent.id.type !== "Identifier" ||
+      parent.parent.type !== "VariableDeclaration" ||
+      parent.parent.kind !== "const" ||
+      visited.has(parent)
+    ) {
+      continue
+    }
+    visited.add(parent)
+    for (const variable of context.sourceCode.getDeclaredVariables(parent)) {
+      for (const reference of variable.references) {
+        if (reference.isRead()) {
+          uses.push({ ...use, node: reference.identifier })
+        }
+      }
+    }
+  }
 }
 
 /** Use the same value references as React's prefer-design-system, including unused named imports. */
@@ -65,11 +224,32 @@ export const componentUses = (
       }
     }
   }
-  if (targets.size === 0) {
+  if (targets.size === 0 || node.importKind === "type") {
     return []
   }
-  return importUses(context, node, new Set(targets.keys())).flatMap((use) => {
-    const match = targets.get(use.name)
-    return match === undefined ? [] : [{ ...match, node: use.node }]
-  })
+  const uses = importUses(context, node, new Set(targets.keys())).flatMap(
+    (use) => {
+      const match = targets.get(use.name)
+      return match === undefined ? [] : [{ ...match, node: use.node }]
+    }
+  )
+  const fallback = targets.get("default")
+  const specifier = node.specifiers.find(
+    (item) => item.type === "ImportDefaultSpecifier"
+  )
+  if (fallback !== undefined && specifier !== undefined) {
+    const references = context.sourceCode
+      .getDeclaredVariables(specifier)
+      .flatMap((variable) => variable.references)
+    if (references.length === 0) {
+      uses.push({ ...fallback, node: specifier })
+    }
+    for (const { identifier } of references) {
+      if (identifier.parent.type !== "JSXClosingElement") {
+        uses.push({ ...fallback, node: identifier })
+      }
+    }
+  }
+  includeAliases(context, uses)
+  return uses
 }

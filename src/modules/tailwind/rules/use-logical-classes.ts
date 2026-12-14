@@ -2,7 +2,7 @@ import { defineRule } from "@oxlint/plugins"
 import type { Context, ESTree, Rule } from "@oxlint/plugins"
 
 import { ancestors } from "../../../lib/ast.ts"
-import { classVisitor } from "../internal/class-values.ts"
+import { classVisitor, mayImportClasses } from "../internal/class-values.ts"
 import {
   attributeName,
   checkUi,
@@ -71,6 +71,9 @@ const logicalTwin = (token: string): string | undefined => {
     return undefined
   }
   const { prefix = "", utility = "", value, important = "" } = groups
+  if (/(?:^|:)(?:rtl|ltr):/u.test(prefix)) {
+    return undefined
+  }
   const twin =
     value === undefined
       ? (CORNERED.get(utility) ?? WHOLE.get(utility))
@@ -156,7 +159,12 @@ export const useLogicalClasses: Rule = defineRule({
     const seen = new Set<ESTree.Node>()
     const ui = classVisitor(context, (parts) => {
       for (const { node, text } of parts) {
-        if (seen.has(node) || inClassValue(context, node)) {
+        if (
+          seen.has(node) ||
+          (node.type !== "Identifier" &&
+            node.type !== "MemberExpression" &&
+            inClassValue(context, node))
+        ) {
           continue
         }
         seen.add(node)
@@ -184,7 +192,10 @@ export const useLogicalClasses: Rule = defineRule({
       before() {
         uiEnabled = checkUi(context)
         seen.clear()
-        return PHYSICAL_ANYWHERE.test(context.sourceCode.text)
+        return (
+          PHYSICAL_ANYWHERE.test(context.sourceCode.text) ||
+          (uiEnabled && mayImportClasses(context))
+        )
       },
       Literal(node) {
         if (typeof node.value !== "string" || !inClassValue(context, node)) {

@@ -1,7 +1,8 @@
 import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
-import { utilities } from "../internal/utilities.ts"
+import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
+import { covers, utilities } from "../internal/utilities.ts"
 
 export const requireVisibleFocus: Rule = defineRule({
   meta: {
@@ -19,13 +20,23 @@ export const requireVisibleFocus: Rule = defineRule({
   createOnce(context) {
     return utilities(
       context,
-      ({ node, token, base }, group) => {
+      ({ node, token, base, variants }, group) => {
         if (!/^outline-(?:none|hidden|0)$/u.test(base)) {
           return undefined
         }
         if (
           !group.some(
             (item) =>
+              covers(node, item.node) &&
+              item.variants
+                .split(":")
+                .every(
+                  (part) =>
+                    part === "" ||
+                    part === "focus" ||
+                    part === "focus-visible" ||
+                    variants.split(":").includes(part)
+                ) &&
               /(?:^|:)focus(?:-visible)?:/u.test(item.variants) &&
               /^(?:ring(?:-[1-9]\d*)?|outline-[1-9]\d*)$/u.test(item.base)
           )
@@ -34,7 +45,9 @@ export const requireVisibleFocus: Rule = defineRule({
         }
         return undefined
       },
-      () => context.sourceCode.text.includes("outline-")
+      () =>
+        context.sourceCode.text.includes("outline-") ||
+        mayImportClasses(context)
     )
   },
 })

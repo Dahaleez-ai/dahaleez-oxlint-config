@@ -10,6 +10,10 @@ import {
   CLASS_MARKER,
   isClassBuilderCall,
 } from "./classes.ts"
+import { importedClass } from "./imported-classes.ts"
+
+export const mayImportClasses = (context: Context): boolean =>
+  /\bfrom\s*["']\.\.?\//u.test(context.sourceCode.text)
 
 export interface ClassText {
   readonly node: ESTree.Node
@@ -78,6 +82,36 @@ export const classParts = (
   }
 }
 
+export const classTexts = (
+  context: Context,
+  values: ReadonlyArray<ESTree.Node>
+): ReadonlyArray<ClassText> => {
+  const seen = new Set<ESTree.Node>()
+  const parts: Array<ClassText> = []
+  const visit = (node: ESTree.Node): void => {
+    const value = unwrapExpression(node)
+    if (seen.has(value)) {
+      return
+    }
+    seen.add(value)
+    const text =
+      value.type === "TemplateElement"
+        ? value.value.cooked
+        : (staticString(value) ?? importedClass(context, value))
+    if (text !== null && text !== undefined) {
+      parts.push({ node: value, text })
+      return
+    }
+    for (const part of classParts(context, value, "utilities")) {
+      visit(part)
+    }
+  }
+  for (const value of values) {
+    visit(value)
+  }
+  return parts
+}
+
 /** Only descend from a UI class input. Conditions, object flag values and arbitrary calls are opaque. */
 export const classVisitor = (
   context: Context,
@@ -85,29 +119,7 @@ export const classVisitor = (
   before?: () => boolean
 ): VisitorWithHooks => {
   const inspect = (values: ReadonlyArray<ESTree.Node>): void => {
-    const seen = new Set<ESTree.Node>()
-    const parts: Array<ClassText> = []
-    const visit = (node: ESTree.Node): void => {
-      const value = unwrapExpression(node)
-      if (seen.has(value)) {
-        return
-      }
-      seen.add(value)
-      const text =
-        value.type === "TemplateElement"
-          ? value.value.cooked
-          : staticString(value)
-      if (text !== null && text !== undefined) {
-        parts.push({ node: value, text })
-        return
-      }
-      for (const part of classParts(context, value, "utilities")) {
-        visit(part)
-      }
-    }
-    for (const value of values) {
-      visit(value)
-    }
+    const parts = classTexts(context, values)
     if (parts.length > 0) {
       check(parts)
     }

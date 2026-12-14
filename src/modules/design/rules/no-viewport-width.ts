@@ -1,6 +1,7 @@
 import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
+import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
 import { utilities } from "../internal/utilities.ts"
 
 export const noViewportWidth: Rule = defineRule({
@@ -29,7 +30,9 @@ export const noViewportWidth: Rule = defineRule({
         }
         return undefined
       },
-      () => context.sourceCode.text.includes("w-screen")
+      () =>
+        context.sourceCode.text.includes("w-screen") ||
+        mayImportClasses(context)
     )
   },
 })

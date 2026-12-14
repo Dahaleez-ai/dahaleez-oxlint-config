@@ -8,6 +8,7 @@ const useLogical = (replacements: string) => ({
 
 ruleTester("tsx").run("use-logical-classes", useLogicalClasses, {
   valid: [
+    '<div className="ltr:ml-2 rtl:mr-2 md:rtl:pr-4 rtl:hover:text-left" />',
     'h.div.class("ml-2")',
     {
       code: 'const h = local; h.div.class("ml-2", `p-${n}`)',
@@ -23,6 +24,11 @@ ruleTester("tsx").run("use-logical-classes", useLogicalClasses, {
     'const cva = (value: string) => value\nexport const button = cva("ml-2")\n',
   ],
   invalid: [
+    {
+      code: '<div className="ltr:ml-2 rtl:mr-2 mr-4" />',
+      output: '<div className="ltr:ml-2 rtl:mr-2 me-4" />',
+      errors: [useLogical("`mr-4` → `me-4`")],
+    },
     {
       code: 'const base = "ml-2"; h.div.class(cn(base, options.class)); h.div.class(base)',
       options: [{ ui: true }],

@@ -1,7 +1,8 @@
 import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
-import { utilities } from "../internal/utilities.ts"
+import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
+import { covers, utilities } from "../internal/utilities.ts"
 
 export const requireMotionPreference: Rule = defineRule({
   meta: {
@@ -33,6 +34,15 @@ export const requireMotionPreference: Rule = defineRule({
           group.some(
             (other) =>
               other.base === fallback &&
+              covers(node, other.node) &&
+              other.variants
+                .split(":")
+                .every(
+                  (part) =>
+                    part === "" ||
+                    part === "motion-reduce" ||
+                    variants.split(":").includes(part)
+                ) &&
               other.variants.split(":").includes("motion-reduce")
           )
         ) {
@@ -44,7 +54,9 @@ export const requireMotionPreference: Rule = defineRule({
           data: { token, fallback: `${variants}motion-reduce:${fallback}` },
         }
       },
-      () => /animate-|scroll-smooth/u.test(context.sourceCode.text)
+      () =>
+        /animate-|scroll-smooth/u.test(context.sourceCode.text) ||
+        mayImportClasses(context)
     )
   },
 })

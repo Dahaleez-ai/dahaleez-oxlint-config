@@ -2,22 +2,711 @@
 
 # `@dahaleez/design`
 
-In `design()`: always on, with component contracts enabled by project configuration.
+In `design()`: enabled by design() unless excluded, with project contracts applied where declared.
 
 | Rule | Description |
 | --- | --- |
+| [`animation-duration`](#dahaleezdesignanimation-duration) | Limit routine transition durations to the component or project budget. |
+| [`application-styling`](#dahaleezdesignapplication-styling) | Keep direct classes, styles and DOM styling in shared primitives when application styling is restricted. |
+| [`component-boundaries`](#dahaleezdesigncomponent-boundaries) | Keep component implementation imports behind declared public entry points. |
 | [`component-contracts`](#dahaleezdesigncomponent-contracts) | Use configured component imports, supported variants and public styling contracts. |
+| [`concentric-radius`](#dahaleezdesignconcentric-radius) | Keep the corners of a single nested panel concentric with its uniformly padded parent. |
+| [`contain-overlay-scroll`](#dahaleezdesigncontain-overlay-scroll) | Contain vertical scroll chaining inside a scrollable dialog. |
+| [`exit-content`](#dahaleezdesignexit-content) | Retain configured overlay content through its exit transition. |
+| [`form-ownership`](#dahaleezdesignform-ownership) | Require submit controls to reference an existing form in a fully inspectable document. |
+| [`icon-identity`](#dahaleezdesignicon-identity) | Require approved icon sources, sizes, slots and props in configured icon slots. |
+| [`icon-swap`](#dahaleezdesignicon-swap) | Require a motion-aware transition when a configured control switches icons. |
+| [`input-font-size`](#dahaleezdesigninput-font-size) | Require a minimum mobile font size on text inputs and textareas to avoid automatic zoom. |
+| [`interruptible-animation`](#dahaleezdesigninterruptible-animation) | Prefer interruptible transitions over keyframes on configured surfaces. |
+| [`label-selection`](#dahaleezdesignlabel-selection) | Keep labels on configured controls from being selected accidentally. |
+| [`letter-spacing`](#dahaleezdesignletter-spacing) | Restrict tracking to approved utilities for the text’s script. |
+| [`loading-placeholder`](#dahaleezdesignloading-placeholder) | Require the configured placeholder in an initial loading branch. |
+| [`max-blur`](#dahaleezdesignmax-blur) | Limit filter and backdrop blur to the project budget. |
+| [`min-hit-area`](#dahaleezdesignmin-hit-area) | Require a minimum target size for controls with explicit dimensions. |
+| [`no-forced-scrollbars`](#dahaleezdesignno-forced-scrollbars) | Prefer automatic overflow to forcing scrollbars on empty or short content. |
+| [`no-icon-glyphs`](#dahaleezdesignno-icon-glyphs) | Use an icon component or descriptive text for icon-only controls. |
 | [`no-static-styles`](#dahaleezdesignno-static-styles) | Move fixed inline styles to classes while allowing runtime values and CSS custom properties. |
+| [`no-static-viewport-height`](#dahaleezdesignno-static-viewport-height) | Use a dynamic viewport height for full-height mobile layouts. |
+| [`no-stretched-sticky`](#dahaleezdesignno-stretched-sticky) | Prevent a sticky grid item from stretching to the full height of its track. |
 | [`no-viewport-width`](#dahaleezdesignno-viewport-width) | Avoid viewport-wide elements that can overflow a scrollable page. |
+| [`overlay-lifetime`](#dahaleezdesignoverlay-lifetime) | Keep persistent overlays mounted while their open prop changes. |
+| [`pointer-cursor`](#dahaleezdesignpointer-cursor) | Require the configured cursor on enabled controls. |
+| [`prefer-auto-fill`](#dahaleezdesignprefer-auto-fill) | Prefer auto-fill over auto-fit when the project requires empty grid tracks to retain their space. |
+| [`prefer-min-size`](#dahaleezdesignprefer-min-size) | Allow text containers to grow beyond their fixed height or flex size. |
+| [`require-background-fallback`](#dahaleezdesignrequire-background-fallback) | Require a fallback color behind a background image URL. |
+| [`require-background-repeat`](#dahaleezdesignrequire-background-repeat) | Declare whether a background image URL should repeat. |
+| [`require-custom-scrollbar`](#dahaleezdesignrequire-custom-scrollbar) | Use custom scroll areas only where a component contract requires them. |
+| [`require-flex-min-size`](#dahaleezdesignrequire-flex-min-size) | Allow truncating flex children to shrink along the parent’s main axis. |
+| [`require-focus-visible`](#dahaleezdesignrequire-focus-visible) | Require keyboard-specific focus rings on buttons and configured controls. |
+| [`require-hover-alternative`](#dahaleezdesignrequire-hover-alternative) | Guard explicit hover selectors with a pointer media query or supply a keyboard alternative. |
+| [`require-image-fit`](#dahaleezdesignrequire-image-fit) | Specify object fit when CSS constrains both image dimensions. |
 | [`require-motion-preference`](#dahaleezdesignrequire-motion-preference) | Respect reduced motion for animations and smooth scrolling. |
+| [`require-parent`](#dahaleezdesignrequire-parent) | Require configured component parts to appear under their owning parent. |
+| [`require-parts`](#dahaleezdesignrequire-parts) | Require declared component parts and accessible names for inspectable dialogs. |
+| [`require-scroll-padding`](#dahaleezdesignrequire-scroll-padding) | Keep focused menu items clear of the padding on vertical scroll containers. |
+| [`require-variable-fallback`](#dahaleezdesignrequire-variable-fallback) | Provide a fallback for variables missing from a known CSS variable inventory. |
 | [`require-visible-focus`](#dahaleezdesignrequire-visible-focus) | Require a visible focus indicator when removing the outline. |
-| [`use-tokens`](#dahaleezdesignuse-tokens) | Use project tokens for palette colors, literal CSS colors and arbitrary numeric utilities. |
+| [`require-wrap-gap`](#dahaleezdesignrequire-wrap-gap) | Require a gap for wrapped flex layouts that distribute remaining space between items. |
+| [`stylesheet-policy`](#dahaleezdesignstylesheet-policy) | Check root scrolling, hover guards, backgrounds and theme variables in imported local stylesheets. |
+| [`tabular-numerals`](#dahaleezdesigntabular-numerals) | Require tabular figures in financial and statistic value slots. |
+| [`text-swap`](#dahaleezdesigntext-swap) | Keep changing action labels stable with reserved space or a motion-aware transition. |
+| [`transform-origin`](#dahaleezdesigntransform-origin) | Require a trigger-relative origin when scaling a popover. |
+| [`use-tokens`](#dahaleezdesignuse-tokens) | Use project tokens for colors, numeric scales and configured utility families. |
+
+## `@dahaleez/design/animation-duration`
+
+Limit routine transition durations to the component or project budget.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "maxDurationMs": {
+        "type": "number",
+        "minimum": 0
+      },
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/application-styling`
+
+Keep direct classes, styles and DOM styling in shared primitives when application styling is restricted.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "restrictApplicationStyling": {
+        "type": "boolean"
+      },
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/component-boundaries`
+
+Keep component implementation imports behind declared public entry points.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "publicModules": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/design/component-contracts`
 
 Use configured component imports, supported variants and public styling contracts.
 
-- **Default:** off (opt in)
+- **Default:** on
 - **Type information:** not needed
 - **Fix:** —
 
@@ -36,17 +725,154 @@ Options schema:
       "additionalProperties": false,
       "properties": {
         "name": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "from": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
+        },
+        "parent": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "requiredParts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "from"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "dialogTitle": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "persistent": {
+          "type": "boolean"
+        },
+        "retainOnExit": {
+          "type": "boolean"
+        },
+        "loadingPlaceholder": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "iconOnly": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "object",
+          "required": [
+            "sources"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "slots": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "sizes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  }
+                ]
+              }
+            },
+            "props": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         },
         "replaces": {
           "type": "array",
           "items": {
             "oneOf": [
               {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               {
                 "type": "object",
@@ -57,10 +883,12 @@ Options schema:
                 "additionalProperties": false,
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "from": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   }
                 }
               }
@@ -72,13 +900,2420 @@ Options schema:
           "additionalProperties": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             },
             "minItems": 1
           }
         },
+        "strict": {
+          "type": "boolean"
+        },
         "allowRestyling": {
           "type": "boolean"
+        },
+        "allowStyle": {
+          "type": "boolean"
+        },
+        "allowClassGroups": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "placement",
+              "layout"
+            ]
+          }
+        },
+        "allowUtilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "forbidUtilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "customScrollbar": {
+          "type": "boolean"
+        },
+        "focusVisible": {
+          "type": "boolean"
+        },
+        "minHitAreaPx": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMinimum": true
+        },
+        "cursor": {
+          "enum": [
+            "pointer",
+            "default"
+          ]
+        },
+        "disableLabelSelection": {
+          "type": "boolean"
+        },
+        "tabularNumerals": {
+          "type": "boolean"
+        },
+        "tracking": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "latin": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "arabic": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "triggerOrigin": {
+          "type": "boolean"
+        },
+        "iconSwap": {
+          "type": "boolean"
+        },
+        "textSwap": {
+          "type": "boolean"
+        },
+        "interruptible": {
+          "type": "boolean"
+        },
+        "maxDurationMs": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/concentric-radius`
+
+Keep the corners of a single nested panel concentric with its uniformly padded parent.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/contain-overlay-scroll`
+
+Contain vertical scroll chaining inside a scrollable dialog.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/exit-content`
+
+Retain configured overlay content through its exit transition.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/form-ownership`
+
+Require submit controls to reference an existing form in a fully inspectable document.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/icon-identity`
+
+Require approved icon sources, sizes, slots and props in configured icon slots.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/icon-swap`
+
+Require a motion-aware transition when a configured control switches icons.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/input-font-size`
+
+Require a minimum mobile font size on text inputs and textareas to avoid automatic zoom.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "minPx": {
+        "type": "number",
+        "minimum": 0,
+        "exclusiveMinimum": true
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/interruptible-animation`
+
+Prefer interruptible transitions over keyframes on configured surfaces.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/label-selection`
+
+Keep labels on configured controls from being selected accidentally.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/letter-spacing`
+
+Restrict tracking to approved utilities for the text’s script.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/loading-placeholder`
+
+Require the configured placeholder in an initial loading branch.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/max-blur`
+
+Limit filter and backdrop blur to the project budget.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "maxPx": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/min-hit-area`
+
+Require a minimum target size for controls with explicit dimensions.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/no-forced-scrollbars`
+
+Prefer automatic overflow to forcing scrollbars on empty or short content.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-icon-glyphs`
+
+Use an icon component or descriptive text for icon-only controls.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -94,9 +3329,1193 @@ Move fixed inline styles to classes while allowing runtime values and CSS custom
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/design/no-static-viewport-height`
+
+Use a dynamic viewport height for full-height mobile layouts.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-stretched-sticky`
+
+Prevent a sticky grid item from stretching to the full height of its track.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/no-viewport-width`
 
 Avoid viewport-wide elements that can overflow a scrollable page.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/overlay-lifetime`
+
+Keep persistent overlays mounted while their open prop changes.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/pointer-cursor`
+
+Require the configured cursor on enabled controls.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/prefer-auto-fill`
+
+Prefer auto-fill over auto-fit when the project requires empty grid tracks to retain their space.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "fixedTracks": {
+        "type": "boolean"
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/prefer-min-size`
+
+Allow text containers to grow beyond their fixed height or flex size.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/require-background-fallback`
+
+Require a fallback color behind a background image URL.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/require-background-repeat`
+
+Declare whether a background image URL should repeat.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/require-custom-scrollbar`
+
+Use custom scroll areas only where a component contract requires them.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/require-flex-min-size`
+
+Allow truncating flex children to shrink along the parent’s main axis.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/require-focus-visible`
+
+Require keyboard-specific focus rings on buttons and configured controls.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/require-hover-alternative`
+
+Guard explicit hover selectors with a pointer media query or supply a keyboard alternative.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/require-image-fit`
+
+Specify object fit when CSS constrains both image dimensions.
 
 - **Default:** on
 - **Type information:** not needed
@@ -110,6 +4529,391 @@ Respect reduced motion for animations and smooth scrolling.
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/design/require-parent`
+
+Require configured component parts to appear under their owning parent.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/require-parts`
+
+Require declared component parts and accessible names for inspectable dialogs.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/require-scroll-padding`
+
+Keep focused menu items clear of the padding on vertical scroll containers.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/require-variable-fallback`
+
+Provide a fallback for variables missing from a known CSS variable inventory.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "defined": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]
+```
+
 ## `@dahaleez/design/require-visible-focus`
 
 Require a visible focus indicator when removing the outline.
@@ -118,9 +4922,981 @@ Require a visible focus indicator when removing the outline.
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/design/require-wrap-gap`
+
+Require a gap for wrapped flex layouts that distribute remaining space between items.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "consistentGap": {
+        "type": "boolean"
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/stylesheet-policy`
+
+Check root scrolling, hover guards, backgrounds and theme variables in imported local stylesheets.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "defined": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/tabular-numerals`
+
+Require tabular figures in financial and statistic value slots.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/text-swap`
+
+Keep changing action labels stable with reserved space or a motion-aware transition.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/transform-origin`
+
+Require a trigger-relative origin when scaling a popover.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
+
 ## `@dahaleez/design/use-tokens`
 
-Use project tokens for palette colors, literal CSS colors and arbitrary numeric utilities.
+Use project tokens for colors, numeric scales and configured utility families.
 
 - **Default:** on
 - **Type information:** not needed
@@ -138,6 +5914,15 @@ Options schema:
         "type": "array",
         "items": {
           "type": "string"
+        }
+      },
+      "families": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "replace": {
