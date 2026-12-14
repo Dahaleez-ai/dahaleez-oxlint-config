@@ -4,6 +4,8 @@ import { concentricRadius } from "./concentric-radius.ts"
 const radius = { messageId: "radius" }
 ruleTester("tsx").run("concentric-radius", concentricRadius, {
   valid: [
+    '<div className="rounded-xl p-4"><button type="button" className="rounded-md px-3 py-2">Submit</button></div>',
+    'h.div.class("rounded-xl p-4").children(h.input.class("rounded-md"))',
     '<div className="rounded-[16px] p-[4px]"><div className="rounded-[12px]"/></div>',
     'h.div.class("rounded-xl p-1").children(h.div.class("rounded-lg"))',
     'const h=local; h.div.class("rounded-xl p-1").children(h.div.class("rounded-xl"))',

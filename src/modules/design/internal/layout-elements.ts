@@ -8,6 +8,7 @@ import type {
 import { forElements } from "./elements.ts"
 import type { UiElement } from "./elements.ts"
 import { knownClasses } from "./interaction.ts"
+import { classBranches } from "./utilities.ts"
 import type { Utility } from "./utilities.ts"
 
 /** Several elements can share the same class literal through a constant. */
@@ -25,10 +26,15 @@ export const forLayout = (
     ) {
       return
     }
-    const diagnostic = check(element)
-    if (diagnostic?.node !== undefined && !reported.has(diagnostic.node)) {
-      reported.add(diagnostic.node)
-      context.report(diagnostic)
+    for (const classes of classBranches(element.classes)) {
+      const diagnostic = check(
+        classes === element.classes ? element : { ...element, classes }
+      )
+      if (diagnostic?.node !== undefined && !reported.has(diagnostic.node)) {
+        reported.add(diagnostic.node)
+        context.report(diagnostic)
+        return
+      }
     }
   })
 }

@@ -7,7 +7,7 @@ import {
   attributeName,
   checkUi,
   CLASS_ATTRIBUTE,
-  CLASS_BINDING,
+  classBinding,
   isClassBuilderCall,
 } from "../internal/classes.ts"
 
@@ -112,10 +112,7 @@ const inClassValue = (context: Context, node: ESTree.Node): boolean => {
       return CLASS_ATTRIBUTE.test(attributeName(ancestor))
     }
     if (ancestor.type === "VariableDeclarator") {
-      return (
-        ancestor.id.type === "Identifier" &&
-        CLASS_BINDING.test(ancestor.id.name)
-      )
+      return ancestor.id.type === "Identifier" && classBinding(ancestor.id.name)
     }
     if (
       ancestor.type === "CallExpression" &&

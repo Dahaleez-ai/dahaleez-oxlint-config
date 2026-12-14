@@ -11,13 +11,16 @@ import {
 } from "../internal/interaction.ts"
 import type { Utility } from "../internal/utilities.ts"
 
-const pixels = (value: string | undefined): number => {
+const pixels = (value: string | undefined): number | undefined => {
+  if (value === "px") {
+    return 1
+  }
   if (value !== undefined && /^(?:\d*\.)?\d+$/u.test(value)) {
     return Number(value) * 4
   }
   const unit = /^\[((?:\d*\.)?\d+)(px|rem)\]$/u.exec(value ?? "")
   return unit === null
-    ? Number.POSITIVE_INFINITY
+    ? undefined
     : Number(unit[1]) * (unit[2] === "rem" ? 16 : 1)
 }
 
@@ -29,7 +32,7 @@ const expanded = (
 ): boolean =>
   classes.some(({ base, variants }) => {
     if (variants === "" && base.startsWith(`min-${axis}-`)) {
-      return pixels(base.slice(6)) >= limit
+      return (pixels(base.slice(6)) ?? 0) >= limit
     }
     if (variants !== "before:" && variants !== "after:") {
       return false
@@ -42,7 +45,7 @@ const expanded = (
       return false
     }
     return (
-      side + 2 * pixels(inset[2]) >= limit &&
+      side + 2 * (pixels(inset[2]) ?? 0) >= limit &&
       !classes.some(
         (item) =>
           item.variants === variants && item.base === "pointer-events-none"
@@ -85,7 +88,7 @@ export const minHitArea: Rule = defineRule({
             return false
           }
           const side = pixels(size[2])
-          if (side >= limit) {
+          if (side === undefined || side >= limit) {
             return false
           }
           const axes = size[1] === "size" ? ["w", "h"] : [size[1]]

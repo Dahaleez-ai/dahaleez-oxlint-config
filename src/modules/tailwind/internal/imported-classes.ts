@@ -15,7 +15,7 @@ import type { Node, ObjectExpression, parseSync, Program } from "oxc-parser"
 
 import { memberName, unwrapChain } from "../../../lib/ast.ts"
 import { importOf } from "../../../lib/imports.ts"
-import { CLASS_BINDING } from "./classes.ts"
+import { classBinding } from "./classes.ts"
 
 type ClassValue = string | ReadonlyMap<string, ClassValue>
 type Values = ReadonlyMap<string, ClassValue | undefined>
@@ -24,7 +24,14 @@ const MAX_FILES = 16
 const MAX_BYTES = 64 * 1024
 const MAX_DEPTH = 12
 const MAX_CONCAT_LENGTH = 4096
-const files = new WeakMap<ESTree.Program, Map<string, Values | undefined>>()
+
+interface ExportedClass {
+  readonly value: ClassValue
+  readonly checkedAtDeclaration: boolean
+}
+
+type Exports = ReadonlyMap<string, ExportedClass | undefined>
+const files = new WeakMap<ESTree.Program, Map<string, Exports | undefined>>()
 
 const candidates = (path: string): ReadonlyArray<string> => {
   const extension = extname(path)
@@ -158,11 +165,6 @@ const classMap = (
   return map
 }
 
-// why: classVisitor already checks named class maps at their declaration, even when exported under another name.
-const checkedMap = (name: string, value: ClassValue): boolean =>
-  typeof value !== "string" &&
-  (CLASS_BINDING.test(name) || /^(?:styles?|classes|classNames?)$/u.test(name))
-
 const localValues = (program: Program): Values => {
   const locals = new Map<string, ClassValue | undefined>()
   for (const statement of program.body) {
@@ -185,7 +187,7 @@ const localValues = (program: Program): Values => {
         continue
       }
       const value = valueOf(init, locals)
-      if (value !== undefined && !checkedMap(id.name, value)) {
+      if (value !== undefined) {
         locals.set(id.name, value)
       }
     }
@@ -193,7 +195,7 @@ const localValues = (program: Program): Values => {
   return locals
 }
 
-const exportedValues = (path: string, text: string): Values | undefined => {
+const exportedValues = (path: string, text: string): Exports | undefined => {
   const require = createRequire(import.meta.url)
   // oxlint-disable-next-line typescript/no-unsafe-assignment -- Defer the native parser until a class input references a local file.
   const parser: { readonly parseSync: typeof parseSync } = require("oxc-parser")
@@ -204,7 +206,7 @@ const exportedValues = (path: string, text: string): Values | undefined => {
   if (result.errors.length > 0) {
     return undefined
   }
-  const values = new Map<string, ClassValue | undefined>()
+  const values = new Map<string, ExportedClass | undefined>()
   const locals = localValues(result.program)
   for (const { entries } of result.module.staticExports) {
     for (const { isType, moduleRequest, exportName, localName } of entries) {
@@ -214,18 +216,25 @@ const exportedValues = (path: string, text: string): Values | undefined => {
       const name = exportName.name ?? "default"
       // why: TypeScript syntax permits duplicate export aliases. Neither binding is authoritative.
       const unresolved = moduleRequest !== null || values.has(name)
+      const local = localName.name ?? "default"
+      const value = unresolved ? undefined : locals.get(local)
       values.set(
         name,
-        unresolved ? undefined : locals.get(localName.name ?? "default")
+        value === undefined
+          ? undefined
+          : {
+              value,
+              checkedAtDeclaration: classBinding(local),
+            }
       )
     }
   }
   return values
 }
 
-const load = (context: Context, source: string): Values | undefined => {
+const load = (context: Context, source: string): Exports | undefined => {
   const root = context.sourceCode.ast
-  const cache = files.get(root) ?? new Map<string, Values | undefined>()
+  const cache = files.get(root) ?? new Map<string, Exports | undefined>()
   if (cache.has(source) || cache.size >= MAX_FILES) {
     return cache.get(source)
   }
@@ -248,7 +257,8 @@ const load = (context: Context, source: string): Values | undefined => {
 /** Resolve only direct relative imports. Never evaluate a module or follow re-exports. */
 export const importedClass = (
   context: Context,
-  node: ESTree.Node
+  node: ESTree.Node,
+  mode: "element" | "declaration" = "element"
 ): string | undefined => {
   const keys: Array<string> = []
   let base = unwrapChain(node)
@@ -275,7 +285,14 @@ export const importedClass = (
   if (name === undefined) {
     return undefined
   }
-  let value = load(context, binding.source)?.get(name)
+  const entry = load(context, binding.source)?.get(name)
+  if (
+    entry === undefined ||
+    (mode === "declaration" && entry.checkedAtDeclaration)
+  ) {
+    return undefined
+  }
+  let value: ClassValue | undefined = entry.value
   for (const key of keys) {
     if (typeof value === "string") {
       return undefined

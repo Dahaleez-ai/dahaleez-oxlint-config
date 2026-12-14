@@ -10,11 +10,7 @@ import {
 import { isGlobalNamed, variableOf } from "../../../lib/scope.ts"
 import { resolveConst } from "../../effect/internal/bindings.ts"
 import { CLASS_ATTRIBUTE } from "../../tailwind/internal/classes.ts"
-import {
-  componentSchema,
-  componentUses,
-  isContract,
-} from "../internal/components.ts"
+import { componentSchema, isContract } from "../internal/components.ts"
 import type { ComponentContract } from "../internal/components.ts"
 import { matches } from "../internal/composition.ts"
 import { forElements } from "../internal/elements.ts"
@@ -107,12 +103,8 @@ export const applicationStyling: Rule = defineRule({
   },
   createOnce(context) {
     let contracts: ReadonlyArray<ComponentContract> = []
-    const contracted = new WeakSet<ESTree.Node>()
     const visitor = forElements(context, (element) => {
-      if (
-        contracted.has(element.node) ||
-        contracts.some((contract) => matches(element, contract))
-      ) {
+      if (contracts.some((contract) => matches(element, contract))) {
         return
       }
       for (const [prop, node] of element.props) {
@@ -138,18 +130,6 @@ export const applicationStyling: Rule = defineRule({
           ? components.flatMap((item) => (isContract(item) ? [item] : []))
           : []
         return visitor.before?.() !== false
-      },
-      ImportDeclaration(node) {
-        for (const use of componentUses(context, node, contracts)) {
-          const { parent } = use.node
-          if (
-            !use.replaced &&
-            parent?.type === "JSXOpeningElement" &&
-            parent.name === use.node
-          ) {
-            contracted.add(parent.parent)
-          }
-        }
       },
       MemberExpression(node) {
         visitor.MemberExpression?.(node)

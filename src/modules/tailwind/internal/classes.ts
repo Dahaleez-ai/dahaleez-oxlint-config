@@ -11,6 +11,9 @@ export const CLASS_ATTRIBUTE: RegExp =
 export const CLASS_BINDING: RegExp =
   /^[A-Za-z_$][\w$]*(?:class(?:es|name|names)?|styles?)$/iu
 
+export const classBinding = (name: string): boolean =>
+  CLASS_BINDING.test(name) || /^(?:styles?|classes|classNames?)$/u.test(name)
+
 /** Files without either word hold no class value these rules can read. */
 export const CLASS_MARKER: RegExp = /class|style/iu
 

@@ -11,7 +11,21 @@ const iconName = (node: ESTree.Node): ESTree.Node => {
   if (node.type === "JSXElement") {
     return node.openingElement.name
   }
-  return node.type === "CallExpression" ? node.callee : node
+  let current = node
+  while (
+    current.type === "CallExpression" &&
+    current.callee.type === "MemberExpression"
+  ) {
+    const receiver = current.callee.object
+    if (
+      receiver.type !== "CallExpression" &&
+      receiver.type !== "MemberExpression"
+    ) {
+      break
+    }
+    current = receiver
+  }
+  return current.type === "CallExpression" ? current.callee : current
 }
 
 const namespaceIcon = (

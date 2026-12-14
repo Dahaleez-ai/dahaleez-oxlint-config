@@ -55,6 +55,9 @@ export const concentricRadius: Rule = defineRule({
       const { parent } = element
       if (
         !element.classes.some((item) => item.base.startsWith("rounded-")) ||
+        !/^(?:div|section|article|aside|main|figure|header|footer|nav|ul|ol)$/u.test(
+          element.tag
+        ) ||
         parent?.children.length !== 1 ||
         !knownLayout(context, parent) ||
         !knownLayout(context, element) ||

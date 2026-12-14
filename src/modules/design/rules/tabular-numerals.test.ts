@@ -14,6 +14,7 @@ const issue = { messageId: "tabularNumerals" }
 
 ruleTester("tsx").run("tabular-numerals", tabularNumerals, {
   valid: [
+    '<span data-numeric className={c?"tabular-nums":"flex tabular-nums"}/>',
     { code: `${alias}function Demo(T){ return <T/> }`, options },
     "<p>In 2024</p>",
     "<span data-numeric={false}>123</span>",
@@ -23,6 +24,14 @@ ruleTester("tsx").run("tabular-numerals", tabularNumerals, {
     { code: `${alias}<T className={classes}/>`, options },
   ],
   invalid: [
+    {
+      code: '<span data-numeric className={c?"tabular-nums":"proportional-nums"}>42</span>',
+      errors: [issue],
+    },
+    {
+      code: 'h.span.attr("data-numeric",true).class(c && "tabular-nums")',
+      errors: [issue],
+    },
     {
       code: "const value = true; <span data-numeric={value}>124</span>",
       errors: [issue],

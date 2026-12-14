@@ -10,6 +10,7 @@ const issue = { messageId: "minHitAreaPx" }
 
 ruleTester("tsx").run("min-hit-area", minHitArea, {
   valid: [
+    '<button className="size-[22px] before:-inset-px"/>',
     {
       code: `${alias}function Demo(T){ return <T className="size-8"/> }`,
       options,
@@ -27,6 +28,12 @@ ruleTester("tsx").run("min-hit-area", minHitArea, {
     { code: `${alias}<T className="size-11"/>`, options },
   ],
   invalid: [
+    { code: '<button className="size-4 before:-inset-px"/>', errors: [issue] },
+    { code: 'h.button.class("size-4 min-w-fit min-h-fit")', errors: [issue] },
+    {
+      code: '<button className="size-4 min-w-auto min-h-auto"/>',
+      errors: [issue],
+    },
     { code: '<button className="size-3 after:-inset-1"/>', errors: [issue] },
     { code: '<button className="size-4 before:-inset-x-2"/>', errors: [issue] },
     {

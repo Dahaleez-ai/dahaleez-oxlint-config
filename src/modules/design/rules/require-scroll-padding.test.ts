@@ -15,6 +15,10 @@ ruleTester("tsx").run("require-scroll-padding", requireScrollPadding, {
   ],
   invalid: [
     {
+      code: '<ul role="menu" className={c?"overflow-auto p-2":"scroll-py-2"}/>',
+      errors: [padding],
+    },
+    {
       code: '<div role="menu" className="overflow-y-auto p-2 scroll-px-2"/>',
       errors: [{ ...padding, data: { replacement: "scroll-py-2" } }],
     },

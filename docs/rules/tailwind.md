@@ -26,6 +26,17 @@ Require complete Tailwind class names instead of interpolating or concatenating 
 - **Type information:** not needed
 - **Fix:** —
 
+Shipped setting:
+
+```json
+[
+  "error",
+  {
+    "ui": true
+  }
+]
+```
+
 Options schema:
 
 ```json
@@ -49,6 +60,17 @@ Require a logical Tailwind utility over its physical left/right twin in class va
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** autofix
+
+Shipped setting:
+
+```json
+[
+  "error",
+  {
+    "ui": true
+  }
+]
+```
 
 Options schema:
 

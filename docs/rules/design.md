@@ -4908,6 +4908,12 @@ Options schema:
         "items": {
           "type": "string"
         }
+      },
+      "host": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       }
     }
   }

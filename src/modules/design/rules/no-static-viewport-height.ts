@@ -2,7 +2,7 @@ import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
 import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
-import { utilities } from "../internal/utilities.ts"
+import { branchUtilities } from "../internal/utilities.ts"
 
 export const noStaticViewportHeight: Rule = defineRule({
   meta: {
@@ -18,7 +18,7 @@ export const noStaticViewportHeight: Rule = defineRule({
     },
   },
   createOnce(context) {
-    return utilities(
+    return branchUtilities(
       context,
       ({ base, variants, token, node }, group) => {
         if (

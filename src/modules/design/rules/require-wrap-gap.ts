@@ -2,8 +2,8 @@ import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
 import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
-import { canCoexist, hasClass, layoutFlag } from "../internal/layout.ts"
-import { utilities } from "../internal/utilities.ts"
+import { hasClass, layoutFlag } from "../internal/layout.ts"
+import { branchUtilities } from "../internal/utilities.ts"
 
 export const requireWrapGap: Rule = defineRule({
   meta: {
@@ -24,17 +24,16 @@ export const requireWrapGap: Rule = defineRule({
     },
   },
   createOnce(context) {
-    return utilities(
+    return branchUtilities(
       context,
       ({ base, token, node, variants }, group) => {
         if (base !== "justify-between") {
           return undefined
         }
-        const active = group.filter((item) => canCoexist(node, item.node))
         if (
-          !hasClass(active, /^(?:inline-)?flex$/u, variants) ||
-          !hasClass(active, /^flex-wrap(?:-reverse)?$/u, variants) ||
-          hasClass(active, /^gap(?:-[xy])?-/u, variants)
+          !hasClass(group, /^(?:inline-)?flex$/u, variants) ||
+          !hasClass(group, /^flex-wrap(?:-reverse)?$/u, variants) ||
+          hasClass(group, /^gap(?:-[xy])?-/u, variants)
         ) {
           return undefined
         }

@@ -37,7 +37,7 @@ const validateFields = <T extends object>(
     if (validate === undefined) {
       throw new TypeError(`Unknown design option ${path}.${key}.`)
     }
-    if (!validate(field)) {
+    if (field !== undefined && !validate(field)) {
       throw new TypeError(`Invalid design option ${path}.${key}.`)
     }
   }
@@ -129,6 +129,7 @@ export const validateOptions = (options: DesignOptions): void => {
           ),
         maxBlurPx: limit("maxBlurPx"),
         definedVariables: list,
+        completeVariableInventory: flag,
         fixedTracks: flag,
         off: ruleNames,
       },

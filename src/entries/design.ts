@@ -37,6 +37,8 @@ export interface DesignOptions {
   readonly typography?: { readonly minMobileInputSize?: number }
   readonly maxBlurPx?: number
   readonly definedVariables?: ReadonlyArray<string>
+  /** Treat definedVariables as exhaustive in files without a CSS import. */
+  readonly completeVariableInventory?: boolean
   readonly fixedTracks?: boolean
   /** Omit these checks from this preset. */
   readonly off?: ReadonlyArray<DesignRule | SharedRule>
@@ -116,7 +118,13 @@ const configure = (
   }
   if (options.definedVariables !== undefined) {
     set("stylesheet-policy", { defined: options.definedVariables })
-    set("require-variable-fallback", { defined: options.definedVariables })
+  }
+  if (options.completeVariableInventory === true) {
+    set("require-variable-fallback", {
+      defined: options.definedVariables ?? [],
+    })
+  } else if (options.definedVariables !== undefined) {
+    set("require-variable-fallback", { host: options.definedVariables })
   }
 }
 
@@ -152,10 +160,7 @@ export const design = (options: DesignOptions = {}): OxlintConfig => {
     jsPlugins.push(fileURLToPath(tailwindManifest.plugin))
   }
   if (files === undefined && excludeFiles === undefined) {
-    // why: React may set the same rule IDs to a bare severity later in extends.
-    return Object.keys(shared).length === 0
-      ? { jsPlugins, rules }
-      : { jsPlugins, rules, overrides: [{ files: ["**/*"], rules: shared }] }
+    return { jsPlugins, rules: { ...rules, ...shared } }
   }
   // why: A negative override would also disable React's own Tailwind rules outside this scope.
   return {

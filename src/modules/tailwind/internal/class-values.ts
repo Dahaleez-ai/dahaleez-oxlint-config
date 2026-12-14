@@ -6,7 +6,7 @@ import { builderValues, jsxValue } from "../../../lib/ui.ts"
 import {
   attributeName,
   CLASS_ATTRIBUTE,
-  CLASS_BINDING,
+  classBinding,
   CLASS_MARKER,
   isClassBuilderCall,
 } from "./classes.ts"
@@ -84,7 +84,8 @@ export const classParts = (
 
 export const classTexts = (
   context: Context,
-  values: ReadonlyArray<ESTree.Node>
+  values: ReadonlyArray<ESTree.Node>,
+  mode: "element" | "declaration" = "element"
 ): ReadonlyArray<ClassText> => {
   const seen = new Set<ESTree.Node>()
   const parts: Array<ClassText> = []
@@ -97,7 +98,7 @@ export const classTexts = (
     const text =
       value.type === "TemplateElement"
         ? value.value.cooked
-        : (staticString(value) ?? importedClass(context, value))
+        : (staticString(value) ?? importedClass(context, value, mode))
     if (text !== null && text !== undefined) {
       parts.push({ node: value, text })
       return
@@ -119,7 +120,7 @@ export const classVisitor = (
   before?: () => boolean
 ): VisitorWithHooks => {
   const inspect = (values: ReadonlyArray<ESTree.Node>): void => {
-    const parts = classTexts(context, values)
+    const parts = classTexts(context, values, "declaration")
     if (parts.length > 0) {
       check(parts)
     }
@@ -141,8 +142,7 @@ export const classVisitor = (
       if (
         node.id.type === "Identifier" &&
         node.init !== null &&
-        (CLASS_BINDING.test(node.id.name) ||
-          /^(?:styles?|classes|classNames?)$/u.test(node.id.name))
+        classBinding(node.id.name)
       ) {
         binding(node.init)
       }

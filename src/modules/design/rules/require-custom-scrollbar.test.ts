@@ -27,6 +27,11 @@ ruleTester("tsx").run("require-custom-scrollbar", requireCustomScrollbar, {
   ],
   invalid: [
     {
+      code: `${alias}P(h,{}).class(c?"overflow-auto":"scrollbar-thin")`,
+      options,
+      errors: [scrollbar],
+    },
+    {
       code: `${alias}<P className="overflow-auto"/>`,
       options,
       errors: [scrollbar],

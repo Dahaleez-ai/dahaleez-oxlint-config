@@ -115,9 +115,9 @@ export default defineConfig({
   applies to every linted file. Exclude primitive definitions where raw
   elements or values are intentional. Other presets still run there.
 - Use `off: ["no-viewport-width"]` to omit a check from this preset.
-  Scoped settings and the two shared class checks use Oxlint overrides,
-  which take precedence over top-level rules. This keeps Effect UI checks
-  active in either preset order. If React independently enables a shared rule, omitting
+  Unscoped checks respect top-level Oxlint rule settings. Scoped checks
+  use overrides, which take precedence over top-level rules. Both presets
+  enable Effect UI support for the two shared Tailwind checks. If React independently enables a shared rule, omitting
   it from `design()` leaves React's setting in place.
 
 ## Composition and interaction contracts
@@ -221,7 +221,10 @@ The stylesheet rule follows local relative CSS imports and unconditional
 CSS imports within them. It reports the origin and CSS location. It reads
 up to 32 import attempts, 256 KiB per file, 1 MiB per module and 48 nesting
 levels. Incomplete graphs defer unknown variable checks. Use
-`definedVariables` for host-supplied values. Standalone, unreferenced
+`definedVariables` to supplement a complete local theme with host-supplied
+values. Without a CSS import, variable checks defer unless you set
+`completeVariableInventory: true` to declare the list exhaustive. Incomplete
+CSS imports always defer unknown-variable checks. Standalone, unreferenced
 stylesheets and computed theme values remain outside this check.
 
 The preset cannot verify actual contrast, rendered layout, animation

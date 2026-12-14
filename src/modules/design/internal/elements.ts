@@ -10,6 +10,7 @@ import {
   unwrapChain,
 } from "../../../lib/ast.ts"
 import { importOf } from "../../../lib/imports.ts"
+import { constInitializer } from "../../../lib/scope.ts"
 import { htmlTag, jsxValue } from "../../../lib/ui.ts"
 import { resolveConst } from "../../effect/internal/bindings.ts"
 import { attributeName, intrinsicTag } from "../../react/internal/jsx.ts"
@@ -81,7 +82,15 @@ const attributes = (
   }
 }
 
-const imported = (context: Context, ref: ESTree.Node): Identity | undefined => {
+const imported = (
+  context: Context,
+  input: ESTree.Node
+): Identity | undefined => {
+  const init =
+    input.type === "JSXIdentifier"
+      ? constInitializer(context, input)
+      : undefined
+  const ref = resolveConst(context, init ?? input)
   if (ref.type === "Identifier" || ref.type === "JSXIdentifier") {
     const binding = importOf(context, ref)
     return binding?.imported === undefined || binding.typeOnly
@@ -186,8 +195,7 @@ const builder = (
     if (
       !args.some((arg) => arg.type === "Identifier" && arg.name === "h") &&
       id.from !== "effect/ui/kit" &&
-      id.from?.startsWith("effect/ui/kit/") !== true &&
-      !/^[A-Z]/u.test(id.tag)
+      id.from?.startsWith("effect/ui/kit/") !== true
     ) {
       return undefined
     }

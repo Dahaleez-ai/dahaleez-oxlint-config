@@ -52,6 +52,8 @@ const files = {
   "bad-root.css": "html {\n  overflow: hidden auto;\n}",
   "bad-hover.css": "@media (hover: hover), print { a:hover { color: red } }",
   "bad-theme.css": "@theme { color: red; .a { color: blue } }",
+  "shorthand.css":
+    '.a { background: url("/hero.png") center/cover no-repeat } .b { background:url(a.png) 50%/cover no-repeat } .c { background: red url(a.png) center/cover no-repeat }',
   "bad-bg.css": ".card { background-image: url(banner.png) }",
   "cycle.css": '@import url("./other.css") layer(base);',
   "other.css": '@import "./cycle.css";\n:root { overflow-y: scroll }',
@@ -109,6 +111,11 @@ ruleTester().run("stylesheet-policy", stylesheetPolicy, {
     },
   ],
   invalid: [
+    {
+      cwd,
+      code: 'import "./shorthand.css"',
+      errors: [{ messageId: "fallback" }, { messageId: "fallback" }],
+    },
     {
       cwd,
       code: 'import "./bad-root.css"',

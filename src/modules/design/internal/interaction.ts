@@ -15,6 +15,7 @@ import { matches, propText } from "./composition.ts"
 import { contractValues } from "./contract-values.ts"
 import { forElements } from "./elements.ts"
 import type { UiElement } from "./elements.ts"
+import { classBranches } from "./utilities.ts"
 
 export const interactionSchema: RuleOptionsSchema = [
   {
@@ -84,7 +85,13 @@ export const interaction = (
       contract !== undefined ||
       (native && element.from === undefined && element.tag !== "")
     ) {
-      check(element, contract, report)
+      for (const classes of classBranches(element.classes)) {
+        check(
+          classes === element.classes ? element : { ...element, classes },
+          contract,
+          report
+        )
+      }
     }
   })
   return {

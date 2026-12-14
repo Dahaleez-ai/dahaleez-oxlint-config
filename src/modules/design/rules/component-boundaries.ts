@@ -1,6 +1,7 @@
 import { defineRule } from "@oxlint/plugins"
-import type { Rule } from "@oxlint/plugins"
+import type { ESTree, Rule } from "@oxlint/plugins"
 
+import { staticString } from "../../../lib/ast.ts"
 import { stringListOption } from "../../../lib/options.ts"
 
 export const componentBoundaries: Rule = defineRule({
@@ -29,6 +30,16 @@ export const componentBoundaries: Rule = defineRule({
   },
   createOnce(context) {
     let entries: ReadonlyArray<string> = []
+    const check = (node: ESTree.Node): void => {
+      const source = staticString(node)
+      if (source === undefined || entries.includes(source)) {
+        return
+      }
+      const entry = entries.find((path) => source.startsWith(`${path}/`))
+      if (entry !== undefined) {
+        context.report({ node, messageId: "internal", data: { entry } })
+      }
+    }
     return {
       before() {
         entries = stringListOption(context, "publicModules") ?? []
@@ -45,15 +56,24 @@ export const componentBoundaries: Rule = defineRule({
         ) {
           return
         }
-        const source = node.source.value
-        const entry = entries.find((path) => source.startsWith(`${path}/`))
-        if (entry !== undefined && !entries.includes(source)) {
-          context.report({
-            node: node.source,
-            messageId: "internal",
-            data: { entry },
-          })
+        check(node.source)
+      },
+      ExportNamedDeclaration(node) {
+        if (
+          node.source &&
+          node.exportKind !== "type" &&
+          node.specifiers.some((part) => part.exportKind !== "type")
+        ) {
+          check(node.source)
         }
+      },
+      ExportAllDeclaration(node) {
+        if (node.exportKind !== "type") {
+          check(node.source)
+        }
+      },
+      ImportExpression(node) {
+        check(node.source)
       },
     }
   },

@@ -92,7 +92,7 @@ ruleTester().run("importedClass", report, {
     },
     {
       cwd,
-      code: 'import { rows, classes as icons, variants } from "./classes"; rows.row; icons.icon; variants[key]; variants; variants.missing',
+      code: 'import { variants } from "./classes"; variants[key]; variants; variants.missing',
     },
     {
       cwd,
@@ -117,6 +117,11 @@ ruleTester().run("importedClass", report, {
     })),
   ],
   invalid: [
+    {
+      cwd,
+      code: 'import {rows, classes as icons} from "./classes"; rows.row; icons.icon',
+      errors: [resolved("gap-4"), resolved("size-6")],
+    },
     {
       cwd,
       code: [

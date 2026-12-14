@@ -288,3 +288,132 @@ it("resolves relative class constants across modules without evaluating applicat
     "src/view.tsx @dahaleez/tailwind(use-logical-classes)",
   ])
 })
+
+it("respects root rule overrides and omitted values in consumer configs", async () => {
+  const result = await lintProject({
+    config: standalone(
+      "{files: undefined, maxBlurPx: undefined, motion: {maxDurationMs: undefined}}"
+    ).replace(
+      "plugins: []",
+      'plugins: [], rules: {"@dahaleez/tailwind/use-logical-classes":"off", "@dahaleez/tailwind/require-static-classes":"off"}'
+    ),
+    files: {
+      "src/card.tsx": '<div className="ml-2 w-screen"/>',
+      "src/card.ts": 'h.div.class("ml-2","p-" + size)',
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual([
+    "src/card.tsx @dahaleez/design(no-viewport-width)",
+  ])
+})
+
+it("checks imported style maps per element and direct utility violations once", async () => {
+  const result = await lintProject({
+    config: standalone(`{components:[
+      {name:"Strict",from:"ui",strict:true,allowClassGroups:["placement"]},
+      {name:"Flexible",from:"ui",allowClassGroups:["placement"]}
+    ]}`),
+    files: {
+      "src/styles.ts": `export const cardStyles = { field:"text-sm", button:"focus:ring-2", ok:"mt-4", bad:"p-8" }
+        export const styles = { box:"ml-2" }
+        export const buttonClass = "bg-red-500"`,
+      "src/view.tsx": `import { cardStyles as s, styles, buttonClass } from "./styles"
+        import { Strict, Flexible } from "ui"
+        export const view = <div className={styles.box}>
+          <input className={s.field}/><button className={s.button}/>
+          <Strict className={s.ok}/><Flexible className={s.bad}/>
+          <section className={buttonClass}/>
+        </div>`,
+      "src/view.ts": `import {cardStyles as s} from "./styles"
+        import { Strict, Flexible } from "ui"
+        h.div.children(h.input.class(s.field), h.button.class(s.button), Strict(h,{}).class(s.ok), Flexible(h,{}).class(s.bad))`,
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual([
+    "src/styles.ts @dahaleez/design(use-tokens)",
+    "src/styles.ts @dahaleez/tailwind(use-logical-classes)",
+    ...["src/view.ts", "src/view.tsx"].flatMap((file) =>
+      ["component-contracts", "input-font-size", "require-focus-visible"].map(
+        (rule) => `${file} @dahaleez/design(${rule})`
+      )
+    ),
+  ])
+  expect(
+    result
+      .filter((d) => d.code.includes("component-contracts"))
+      .map((d) => d.message)
+  ).toStrictEqual([
+    expect.stringContaining("p-8"),
+    expect.stringContaining("p-8"),
+  ])
+})
+
+it("uses host CSS variables as additions and defers incomplete theme imports", async () => {
+  const result = await lintProject({
+    config: standalone('{ definedVariables: ["--host"] }'),
+    files: {
+      "src/base.css":
+        '@property --accent { syntax:"<color>"; inherits:true; initial-value:#111 }',
+      "src/app.css": '@import "tailwindcss"; :root { --brand: #111 }',
+      "src/app.tsx":
+        'import "./app.css"; <div className="text-[var(--brand)] w-[var(--external)]"/>',
+      "src/other.tsx": '<div className="text-[var(--brand)]"/>',
+      "src/closed.ts":
+        'import "./base.css"; h.div.class("text-[var(--accent)] w-[var(--host)] h-[var(--missing)]")',
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual([
+    "src/closed.ts @dahaleez/design(require-variable-fallback)",
+  ])
+  expect(result[0]?.message).toContain("--missing")
+})
+
+it("supports an explicitly complete inventory without local CSS", async () => {
+  const result = await lintProject({
+    config: standalone(
+      '{definedVariables:["--host"],completeVariableInventory:true}'
+    ),
+    files: {
+      "src/app.ts": 'h.div.class("w-[var(--host)] h-[var(--unknown)]")',
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual([
+    "src/app.ts @dahaleez/design(require-variable-fallback)",
+  ])
+})
+
+it("keeps conditional layout and background utilities in their own branches", async () => {
+  const result = await lintProject({
+    config: standalone(),
+    files: {
+      "src/view.tsx": `<>
+        <div className={c ? "bg-[url(/hero.png)]" : "bg-surface bg-no-repeat"}/>
+        <img className={c ? "size-8" : "object-cover"}/>
+        <div className="flex"><p className={c ? "truncate" : "min-w-0"}/></div>
+        <div className={c ? "h-screen" : "h-dvh"}/>
+        <dialog aria-label="Info" className={c ? "overflow-auto" : "overscroll-contain"}/>
+      </>`,
+      "src/view.ts": `h.div.children(
+        h.div.class(c ? "bg-[url(/hero.png)]" : "bg-surface bg-no-repeat"),
+        h.img.class(c ? "size-8" : "object-cover"),
+        h.div.class("flex").children(h.p.class(c ? "truncate" : "min-w-0")),
+        h.div.class(c ? "h-screen" : "h-dvh"),
+        h.dialog.attr("aria-label","Info").class(c ? "overflow-auto" : "overscroll-contain")
+      )`,
+      "src/ok.tsx":
+        '<div className={cn("bg-[url(/hero.png)] bg-no-repeat", c ? "bg-surface" : "bg-action")}/>',
+    },
+  })
+  expect(findingsOf(result)).toStrictEqual(
+    ["src/view.ts", "src/view.tsx"].flatMap((file) =>
+      [
+        "contain-overlay-scroll",
+        "no-static-viewport-height",
+        "require-background-fallback",
+        "require-background-repeat",
+        "require-flex-min-size",
+        "require-image-fit",
+      ].map((rule) => `${file} @dahaleez/design(${rule})`)
+    )
+  )
+})

@@ -15,6 +15,14 @@ const dom = { messageId: "dom" }
 ruleTester("tsx").run("application-styling", applicationStyling, {
   valid: [
     {
+      code: 'import * as Schema from "effect/Schema"; Schema.Struct({className:Schema.String, style:Schema.String})',
+      options,
+    },
+    {
+      code: 'import {Stack} from "#ui"; const Row = Stack; Row(h,{}).class("m-2")',
+      options,
+    },
+    {
       code: 'import { Stack } from "#ui"; const Row = Stack; <Row className="m-2" />',
       options,
     },

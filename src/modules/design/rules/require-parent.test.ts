@@ -13,6 +13,10 @@ const errors = [{ messageId: "parent" }]
 
 ruleTester("tsx").run("require-parent", requireParent, {
   valid: [
+    {
+      code: `${imports}const Parent=F, Title=T; <Parent><Title/></Parent>`,
+      options,
+    },
     "<FieldTitle />",
     { code: `${imports}<F><><T /></></F>`, options },
     { code: `${imports}F(h, {}).children(T(h, {}))`, options },
@@ -20,6 +24,8 @@ ruleTester("tsx").run("require-parent", requireParent, {
     { code: 'import {FieldTitle} from "unrelated"; <FieldTitle/>', options },
   ],
   invalid: [
+    { code: `${imports}const Title=T; <Title/>`, options, errors },
+    { code: `${imports}const Title=T; Title(h,{})`, options, errors },
     {
       code: `${imports}<T/>`,
       options,

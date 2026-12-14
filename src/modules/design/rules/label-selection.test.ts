@@ -24,6 +24,11 @@ ruleTester("tsx").run("label-selection", labelSelection, {
     { code: `${alias}<T contentEditable>Copy</T>`, options },
   ],
   invalid: [
+    {
+      code: `${alias}<T className={c?"select-none":"select-text"}>Save</T>`,
+      options,
+      errors: [issue],
+    },
     { code: `${alias}<T label="Save"/>`, options, errors: [issue] },
     { code: `${alias}<T>Save</T>`, options, errors: [issue] },
     {

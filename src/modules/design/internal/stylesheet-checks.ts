@@ -117,7 +117,9 @@ const background = (
     ) &&
     shorthand.every(
       (word) =>
-        REPEAT.test(word) || POSITION.test(word) || word === "transparent"
+        REPEAT.test(word) ||
+        word === "transparent" ||
+        word.split("/").every((part) => part === "" || POSITION.test(part))
     )
   ) {
     report(image, "fallback")
@@ -156,7 +158,7 @@ const themeEntry = (node: ChildNode): boolean =>
   (node.type === "atrule" && node.name === "keyframes") ||
   (node.type === "decl" && node.prop.startsWith("--") && node.prop.length > 2)
 
-const definition = (node: ChildNode): string | undefined => {
+export const definition = (node: ChildNode): string | undefined => {
   if (node.type === "decl" && node.prop.startsWith("--")) {
     return node.prop
   }

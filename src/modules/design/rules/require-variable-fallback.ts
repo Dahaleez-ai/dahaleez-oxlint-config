@@ -71,7 +71,10 @@ export const requireVariableFallback: Rule = defineRule({
       {
         type: "object",
         additionalProperties: false,
-        properties: { defined: { type: "array", items: { type: "string" } } },
+        properties: {
+          defined: { type: "array", items: { type: "string" } },
+          host: { type: "array", items: { type: "string" } },
+        },
       },
     ],
     messages: {
@@ -120,10 +123,17 @@ export const requireVariableFallback: Rule = defineRule({
         }
         const configured = stringListOption(context, "defined")
         const imported = importedVariables(context)
-        if (configured === undefined && imported === undefined) {
+        if (
+          imported === "incomplete" ||
+          (configured === undefined && imported === "absent")
+        ) {
           return false
         }
-        defined = new Set([...(configured ?? []), ...(imported ?? [])])
+        defined = new Set([
+          ...(configured ?? []),
+          ...(stringListOption(context, "host") ?? []),
+          ...(imported === "absent" ? [] : imported),
+        ])
         return visitor.before?.() !== false
       },
     }

@@ -15,6 +15,10 @@ ruleTester("tsx").run("no-stretched-sticky", noStretchedSticky, {
   ],
   invalid: [
     {
+      code: 'h.div.class("grid").children(h.aside.class(c?"sticky":"self-start"))',
+      errors: [stretch],
+    },
+    {
       code: '<div className="grid"><aside className="sticky top-0"/></div>',
       errors: [stretch],
     },

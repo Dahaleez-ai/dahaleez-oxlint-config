@@ -3,7 +3,7 @@ import type { Rule } from "@oxlint/plugins"
 
 import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
 import { BACKGROUND_URL, hasClass } from "../internal/layout.ts"
-import { utilities } from "../internal/utilities.ts"
+import { branchUtilities } from "../internal/utilities.ts"
 
 const BACKGROUND_COLOR =
   /^(?:\[background-color:|bg-(?:\[(?:color:|#|(?:var|rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color)\()|\((?:color:)?--|(?!(?:transparent|none|auto|cover|contain|center|top|right|bottom|left|fixed|local|scroll|repeat|no-repeat|clip|origin|blend|size|position|gradient|linear|radial|conic)(?:-|$))[a-z][\w-]*(?:\/.+)?$))/iu
@@ -21,7 +21,7 @@ export const requireBackgroundFallback: Rule = defineRule({
     },
   },
   createOnce(context) {
-    return utilities(
+    return branchUtilities(
       context,
       ({ base, token, node, variants }, group) => {
         if (

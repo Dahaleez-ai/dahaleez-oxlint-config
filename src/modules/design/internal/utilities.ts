@@ -37,6 +37,74 @@ export const utility = (node: ESTree.Node, token: string): Utility => {
   }
 }
 
+type Group = ReadonlyArray<Utility>
+const branches = new WeakMap<Group, ReadonlyArray<Group>>()
+
+const conditions = (
+  group: Group
+): Set<ESTree.ConditionalExpression | ESTree.LogicalExpression> => {
+  const result = new Set<
+    ESTree.ConditionalExpression | ESTree.LogicalExpression
+  >()
+  for (const node of new Set(group.map((item) => item.node))) {
+    for (const parent of ancestors(node)) {
+      if (
+        parent.type === "JSXAttribute" ||
+        parent.type === "VariableDeclarator" ||
+        parent.type === "ExpressionStatement" ||
+        parent.type === "ArrowFunctionExpression" ||
+        (parent.type === "CallExpression" &&
+          parent.callee.type === "MemberExpression" &&
+          parent.callee.property.type === "Identifier" &&
+          ["class", "attr", "attrs", "props"].includes(
+            parent.callee.property.name
+          ))
+      ) {
+        break
+      }
+      if (
+        parent.type === "ConditionalExpression" ||
+        parent.type === "LogicalExpression"
+      ) {
+        result.add(parent)
+      }
+    }
+  }
+  return result
+}
+
+/** Keep companion classes in the same execution path. Bound expansion for long helper calls. */
+export const classBranches = (group: Group): ReadonlyArray<Group> => {
+  const cached = branches.get(group)
+  if (cached !== undefined) {
+    return cached
+  }
+  let paths: ReadonlyArray<Group> = [group]
+  for (const condition of conditions(group)) {
+    if (paths.length >= 16) {
+      break
+    }
+    const left =
+      condition.type === "ConditionalExpression"
+        ? condition.consequent
+        : condition.left
+    const right =
+      condition.type === "ConditionalExpression"
+        ? condition.alternate
+        : condition.right
+    paths = paths.flatMap((path) =>
+      path.some((item) => contains(condition, item.node))
+        ? [
+            path.filter((item) => !contains(left, item.node)),
+            path.filter((item) => !contains(right, item.node)),
+          ]
+        : [path]
+    )
+  }
+  branches.set(group, paths)
+  return paths
+}
+
 /** A conditional companion must cover the branch where the utility applies. */
 export const covers = (
   target: ESTree.Node,
@@ -77,12 +145,11 @@ export const covers = (
   return true
 }
 
+type Check = (item: Utility, group: Group) => Diagnostic | undefined
+
 export const utilities = (
   context: Context,
-  check: (
-    item: Utility,
-    group: ReadonlyArray<Utility>
-  ) => Diagnostic | undefined,
+  check: Check,
   before?: () => boolean
 ): VisitorWithHooks => {
   const reported = new Map<ESTree.Node, Set<string>>()
@@ -112,3 +179,24 @@ export const utilities = (
     }
   )
 }
+
+export const branchUtilities = (
+  context: Context,
+  check: Check,
+  before?: () => boolean
+): VisitorWithHooks =>
+  utilities(
+    context,
+    (item, group) => {
+      for (const path of classBranches(group)) {
+        if (path === group || path.includes(item)) {
+          const diagnostic = check(item, path)
+          if (diagnostic !== undefined) {
+            return diagnostic
+          }
+        }
+      }
+      return undefined
+    },
+    before
+  )

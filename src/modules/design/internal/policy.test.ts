@@ -11,9 +11,8 @@ describe("design policy", () => {
     const ids = Object.keys(designManifest.rules).map(
       (id) => `@dahaleez/design/${id}`
     )
-    expect(config.overrides).toHaveLength(1)
-    expect(config.overrides?.[0]?.files).toStrictEqual(["**/*"])
-    const rules = { ...config.rules, ...config.overrides?.[0]?.rules }
+    expect(config.overrides).toBeUndefined()
+    const rules = config.rules ?? {}
     expect(Object.keys(rules).toSorted()).toStrictEqual(
       [
         ...ids,

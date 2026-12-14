@@ -3,7 +3,7 @@ import type { Rule } from "@oxlint/plugins"
 
 import { mayImportClasses } from "../../tailwind/internal/class-values.ts"
 import { BACKGROUND_URL, hasClass } from "../internal/layout.ts"
-import { utilities } from "../internal/utilities.ts"
+import { branchUtilities } from "../internal/utilities.ts"
 
 export const requireBackgroundRepeat: Rule = defineRule({
   meta: {
@@ -18,7 +18,7 @@ export const requireBackgroundRepeat: Rule = defineRule({
     },
   },
   createOnce(context) {
-    return utilities(
+    return branchUtilities(
       context,
       ({ base, token, node, variants }, group) => {
         if (

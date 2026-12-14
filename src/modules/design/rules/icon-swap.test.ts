@@ -38,6 +38,16 @@ ruleTester("tsx").run("icon-swap", iconSwap, {
   ],
   invalid: [
     {
+      code: `${alias}import {CheckIcon, CopyIcon} from "icons"; T(h,{}).children(on ? CheckIcon(h,{}).class("size-4") : CopyIcon(h,{}).class("size-4"))`,
+      options,
+      errors: [issue],
+    },
+    {
+      code: `${alias}T(h,{}).children(on ? h.svg.class("size-4") : h.svg.class("size-6"))`,
+      options,
+      errors: [issue],
+    },
+    {
       code: `${
         alias
       }import { CheckIcon as A, AddIcon as B } from "icons"; <T>{on ? <A/> : <B/>}</T>`,
