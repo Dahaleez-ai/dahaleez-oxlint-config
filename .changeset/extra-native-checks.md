@@ -2,7 +2,7 @@
 "dahaleez-oxlint-config": minor
 ---
 
-Add shared checks for ignored `err` parameters, accessor pairs, ambiguous regex and string literals, empty import attributes and redundant array arguments. Catch deprecated Buffer and keyboard APIs in JavaScript. The Vitest module checks matcher aliases and recommends typed dynamic imports in mocks.
+Check separated accessors, ambiguous regex and string literals, empty import attributes, deprecated Buffer construction in JavaScript and Vitest matcher aliases. Add `@dahaleez/typescript/no-redundant-array-arguments` for redundant `flat` depths and `splice` counts. Custom collections and insertions are preserved.
 
 Pass `{ jsdoc: true }` to the TypeScript, React or Effect preset to allow declaration JSDoc and validate five aspects of existing tags. Custom tags remain supported.
 

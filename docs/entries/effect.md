@@ -196,7 +196,6 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
 
 | Rule | Setting |
 | --- | --- |
-| `node/handle-callback-err` | `"error"` |
 | `node/no-exports-assign` | `"error"` |
 | `node/no-new-require` | `"error"` |
 | `node/no-path-concat` | `"error"` |
@@ -378,7 +377,6 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
 | `unicorn/no-instanceof-builtins` | `"error"` |
 | `unicorn/no-invalid-fetch-options` | `"error"` |
 | `unicorn/no-invalid-remove-event-listener` | `"error"` |
-| `unicorn/no-length-as-slice-end` | `"error"` |
 | `unicorn/no-magic-array-flat-depth` | `"error"` |
 | `unicorn/no-negation-in-equality-check` | `"error"` |
 | `unicorn/no-new-array` | `"error"` |
@@ -388,8 +386,6 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
 | `unicorn/no-static-only-class` | `"error"` |
 | `unicorn/no-thenable` | `"error"` |
 | `unicorn/no-typeof-undefined` | `"error"` |
-| `unicorn/no-unnecessary-array-flat-depth` | `"error"` |
-| `unicorn/no-unnecessary-array-splice-count` | `"error"` |
 | `unicorn/no-unnecessary-await` | `"error"` |
 | `unicorn/no-unnecessary-slice-end` | `"error"` |
 | `unicorn/no-unreadable-array-destructuring` | `"error"` |
@@ -415,7 +411,6 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
 | `unicorn/prefer-dom-node-append` | `"error"` |
 | `unicorn/prefer-import-meta-properties` | `"error"` |
 | `unicorn/prefer-includes` | `"error"` |
-| `unicorn/prefer-keyboard-event-key` | `"error"` |
 | `unicorn/prefer-math-trunc` | `"error"` |
 | `unicorn/prefer-modern-math-apis` | `"error"` |
 | `unicorn/prefer-native-coercion-functions` | `"error"` |
@@ -467,7 +462,6 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
 | `vitest/no-test-return-statement` | `"error"` |
 | `vitest/no-unneeded-async-expect-function` | `"error"` |
 | `vitest/prefer-hooks-on-top` | `"error"` |
-| `vitest/prefer-import-in-mock` | `"error"` |
 | `vitest/prefer-mock-promise-shorthand` | `"error"` |
 | `vitest/prefer-snapshot-hint` | `"error"` |
 | `vitest/prefer-spy-on` | `"error"` |
@@ -497,8 +491,7 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
     "rules": {
       "eslint/no-redeclare": "off",
       "eslint/no-undef": "off",
-      "unicorn/no-new-buffer": "off",
-      "unicorn/prefer-keyboard-event-key": "off"
+      "unicorn/no-new-buffer": "off"
     }
   },
   {

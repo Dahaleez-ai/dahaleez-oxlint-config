@@ -27,6 +27,7 @@ In `typescript()`: always on via `typescript()`, `react()` and `effect()`.
 | [`no-module-mocking`](#dahaleeztypescriptno-module-mocking) | Disallow replacing entire modules through Vitest, Jest, Bun or Node test APIs. Individual spies and function doubles are allowed. |
 | [`no-object-parameters`](#dahaleeztypescriptno-object-parameters) | Disallow a parameter typed `object`, or a union or alias holding it, in any signature: functions, methods, type guards, callback and constructor types alike. |
 | [`no-reduce-accumulator-copy`](#dahaleeztypescriptno-reduce-accumulator-copy) | Disallow copying a reducer's accumulator with `Object.assign`, `Array.from` or an array copy method on every step. |
+| [`no-redundant-array-arguments`](#dahaleeztypescriptno-redundant-array-arguments) | Report a redundant depth of one for array `flat` and an explicit full-tail count for array `splice`. Without types, check only array literals. |
 | [`no-reflect-apply`](#dahaleeztypescriptno-reflect-apply) | Disallow `Reflect.apply`, which calls a function outside its typed signature. |
 | [`no-reflect-get`](#dahaleeztypescriptno-reflect-get) | Disallow `Reflect.get`, which reads a property outside the object's type. |
 | [`no-runtime-typeof`](#dahaleeztypescriptno-runtime-typeof) | Disallow `typeof` checks on values whose type is already known; narrowing `unknown`, `any` or a type parameter, type guards, and host probes (`typeof window`, `typeof x === "undefined"`) are allowed. |
@@ -277,6 +278,14 @@ Disallow a parameter typed `object`, or a union or alias holding it, in any sign
 ## `@dahaleez/typescript/no-reduce-accumulator-copy`
 
 Disallow copying a reducer's accumulator with `Object.assign`, `Array.from` or an array copy method on every step.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/typescript/no-redundant-array-arguments`
+
+Report a redundant depth of one for array `flat` and an explicit full-tail count for array `splice`. Without types, check only array literals.
 
 - **Default:** on
 - **Type information:** not needed

@@ -48,7 +48,6 @@ export const vitestManifest: ModuleManifest<
     "vitest/no-test-return-statement": "error",
     "vitest/no-unneeded-async-expect-function": "error",
     "vitest/prefer-hooks-on-top": "error",
-    "vitest/prefer-import-in-mock": "error",
     "vitest/prefer-mock-promise-shorthand": "error",
     "vitest/prefer-spy-on": "error",
     "vitest/prefer-strict-equal": "error",

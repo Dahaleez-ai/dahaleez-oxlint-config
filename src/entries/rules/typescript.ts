@@ -189,7 +189,6 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/no-instanceof-builtins": "error",
   "unicorn/no-invalid-fetch-options": "error",
   "unicorn/no-invalid-remove-event-listener": "error",
-  "unicorn/no-length-as-slice-end": "error",
   "unicorn/no-magic-array-flat-depth": "error",
   "unicorn/no-negation-in-equality-check": "error",
   "unicorn/no-new-array": "error",
@@ -199,8 +198,6 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/no-static-only-class": "error",
   "unicorn/no-thenable": "error",
   "unicorn/no-typeof-undefined": "error",
-  "unicorn/no-unnecessary-array-flat-depth": "error",
-  "unicorn/no-unnecessary-array-splice-count": "error",
   "unicorn/no-unnecessary-await": "error",
   "unicorn/no-unnecessary-slice-end": "error",
   "unicorn/no-unreadable-array-destructuring": "error",
@@ -226,7 +223,6 @@ const UNICORN_RULES: RuleMap = {
   "unicorn/prefer-dom-node-append": "error",
   "unicorn/prefer-import-meta-properties": "error",
   "unicorn/prefer-includes": "error",
-  "unicorn/prefer-keyboard-event-key": "error",
   "unicorn/prefer-math-trunc": "error",
   "unicorn/prefer-modern-math-apis": "error",
   "unicorn/prefer-native-coercion-functions": "error",
@@ -318,7 +314,6 @@ const OXC_RULES: RuleMap = {
 }
 
 const NODE_RULES: RuleMap = {
-  "node/handle-callback-err": "error",
   "node/no-exports-assign": "error",
   "node/no-new-require": "error",
   "node/no-path-concat": "error",
@@ -369,9 +364,8 @@ export const OFF_IN_TESTS: ReadonlyArray<string> = [
 export const OFF_IN_TYPESCRIPT_FILES: ReadonlyArray<string> = [
   "eslint/no-redeclare",
   "eslint/no-undef",
-  // why: TypeScript's deprecation diagnostics cover these APIs on typed receivers.
+  // why: TypeScript's deprecation diagnostics cover the Buffer constructor.
   "unicorn/no-new-buffer",
-  "unicorn/prefer-keyboard-event-key",
 ]
 
 /** Untyped JavaScript reads as `any` everywhere, so every value would trip these. */

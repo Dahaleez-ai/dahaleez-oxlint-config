@@ -19,23 +19,18 @@ const examples: ReadonlyArray<readonly [string, string, string]> = [
   ["pattern.ts", "eslint(no-div-regex)", "export const pattern = /=a/u"],
   ["string.ts", "eslint(no-multi-str)", 'export const text = "a\\\nb"'],
   [
-    "callback.ts",
-    "node(handle-callback-err)",
-    'import { readFile } from "node:fs"; readFile("example", (err, data) => { console.log(data) })',
-  ],
-  [
     "slice.ts",
-    "unicorn(no-length-as-slice-end)",
+    "unicorn(no-unnecessary-slice-end)",
     "export const rest = (xs: number[]) => xs.slice(1,xs.length)",
   ],
   [
     "flat.ts",
-    "unicorn(no-unnecessary-array-flat-depth)",
+    "@dahaleez/typescript(no-redundant-array-arguments)",
     "export const rows = (xs: number[][]) => xs.flat(1)",
   ],
   [
     "splice.ts",
-    "unicorn(no-unnecessary-array-splice-count)",
+    "@dahaleez/typescript(no-redundant-array-arguments)",
     "export const remove = (xs: number[]) => xs.splice(1,xs.length)",
   ],
   [
@@ -44,11 +39,6 @@ const examples: ReadonlyArray<readonly [string, string, string]> = [
     'import "./slice.js" with {}',
   ],
   ["bytes.js", "unicorn(no-new-buffer)", "export const bytes = new Buffer(5)"],
-  [
-    "event.jsx",
-    "unicorn(prefer-keyboard-event-key)",
-    'window.addEventListener("keydown", e => e.keyCode === 13)',
-  ],
 ]
 
 const optional: ReadonlyArray<readonly [string, string, string]> = [
@@ -82,14 +72,16 @@ const optional: ReadonlyArray<readonly [string, string, string]> = [
     "vitest(no-alias-methods)",
     'import {it, expect, vi} from "vitest"; it("observes", () => {expect(vi.fn()).toBeCalled()})',
   ],
-  [
-    "mock.test.ts",
-    "vitest(prefer-import-in-mock)",
-    'import {vi} from "vitest"; vi.mock("./slice.js")',
-  ],
 ]
 
 const good = {
+  "src/mouse.jsx": 'window.addEventListener("mousedown", e => e.which === 1)',
+  "src/error-view.jsx":
+    "export const retry = (err, reset) => <button onClick={reset}>Retry</button>",
+  "src/virtual.test.ts": 'import {vi} from "vitest"; vi.mock("virtual:module")',
+  "src/custom.ts":
+    "declare const matrix: { flat: (depth:number) => number; length:number; splice:(i:number,n:number)=>void }; matrix.flat(1); matrix.splice(0,matrix.length)",
+
   "src/data.json": "{}",
   "src/reader.ts": `/// <reference types="node" />
 import { readFile } from "node:fs"
@@ -125,7 +117,15 @@ const cases = [...examples, ...optional]
 const files = Object.fromEntries(
   cases.map(([name, , code]) => [`src/${name}`, code])
 )
-const codes = new Set(cases.map(([, code]) => code))
+const codes = new Set([
+  ...cases.map(([, code]) => code),
+  "unicorn(no-length-as-slice-end)",
+  "unicorn(prefer-keyboard-event-key)",
+  "unicorn(no-unnecessary-array-flat-depth)",
+  "unicorn(no-unnecessary-array-splice-count)",
+  "node(handle-callback-err)",
+  "vitest(prefer-import-in-mock)",
+])
 
 it.each(["typescript", "react", "effect"])(
   "checks shared and optional rules with %s()",
