@@ -45,6 +45,7 @@ package.
 | `dahaleez-oxlint-config/typescript` | Any TypeScript project |
 | `dahaleez-oxlint-config/react` | React web apps. Includes everything in `typescript()`. |
 | `dahaleez-oxlint-config/effect` | Effect 4 code. Includes everything in `typescript()`. |
+| [`dahaleez-oxlint-config/design`](docs/design.md) | Add UI design checks to an existing preset. |
 
 A React app with an Effect backend uses both:
 
@@ -62,21 +63,45 @@ export default defineConfig({
 The order does not matter. The Effect rules only report code that uses
 Effect.
 
+### Design checks for agents
+
+Add `design()` after your base preset. It checks classes and inline styles
+in JSX and Effect UI, with no project configuration required.
+
+```ts
+import { design } from "dahaleez-oxlint-config/design"
+import { effect } from "dahaleez-oxlint-config/effect"
+import { defineConfig } from "oxlint"
+
+export default defineConfig({
+  extends: [effect(), design()],
+  env: effect().env,
+})
+```
+
+For React use `extends: [react(), design()]` and `env: react().env`.
+The shared static and logical class checks run once. To give agents your
+exact replacement utilities, component imports and variants, follow the
+[design configuration examples](docs/design.md).
+
 ## Rules
 
-- 413 rules with `typescript()`, 551 with `react()` and 478 with `effect()`,
-  counted with every library module on. 143 of them are custom rules.
+- 415 rules with `typescript()`, 553 with `react()` and 480 with `effect()`,
+  counted with every library module on.
+- `design()` enables 54 checks, including two shared with React. The package
+  ships 203 custom rules. Project-specific checks use the contracts and
+  token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
-- Each entry turns off a few rules in test files, config files, `.d.ts`
-  files and JavaScript files, where those rules do not fit.
+- The base presets turn off a few rules in test files, config files,
+  `.d.ts` files and JavaScript files, where those rules do not fit.
 
 The full list, with what each rule reports, is in
 [docs/README.md](docs/README.md).
 
 ## Comments
 
-All presets reject prose comments by default except a single line explaining
-a business decision the code cannot convey.
+The TypeScript, React and Effect presets reject prose comments by default
+except a single line explaining a business decision the code cannot convey.
 
 ```ts
 // business-decision: Merchant contracts cap refunds at 30 days.
@@ -98,7 +123,7 @@ library is in your `package.json`.
 
 | Module | Entry | Turns on with |
 | --- | --- | --- |
-| `@dahaleez/vitest` | all | `vitest` or `@effect/vitest` |
+| `@dahaleez/vitest` | TypeScript, React and Effect | `vitest` or `@effect/vitest` |
 | `@dahaleez/query` | `react()` | `@tanstack/react-query` |
 | `@dahaleez/tailwind` | `react()` | `tailwindcss` |
 | `@dahaleez/i18n` | `react()` | i18next, Lingui, react-intl, use-intl, next-intl or Paraglide |
@@ -134,10 +159,41 @@ effect({
 })
 ```
 
+### Dates and time
+
+`typescript()`, `react()` and `effect()` enable two date rules as errors.
+Use `Temporal.PlainDate.from("2026-12-01")` for a calendar date and
+`Temporal.Instant.from(value)` for an offset timestamp. Choose a polyfill
+when your target runtime lacks Temporal. The rules do not install one or
+rewrite dates automatically.
+
+- `prefer-temporal` reports native Date construction, calls, parsing,
+  UTC construction, type references and `instanceof Date`. It permits
+  `new Date(instant.epochMilliseconds)` for legacy boundaries and allows
+  `Date.now()` by default. Set `allowDateNow: false` to check that call.
+  In Effect files the active clock rule still recommends `Clock` or
+  `DateTime` for time reads so tests can control time.
+- `prefer-temporal-over-libraries` checks runtime imports, re-exports,
+  dynamic imports and global `require` calls, including subpaths of
+  `moment`, `moment-timezone`, `dayjs`, `date-fns`, `date-fns-tz`,
+  `@date-fns/*`, `luxon`, `spacetime` and `timeago.js`. Type-only imports
+  are allowed. Use `libraries` to replace this list or `allow` for exceptions.
+
+```ts
+const rules = {
+  "@dahaleez/typescript/prefer-temporal": ["error", { allowDateNow: false }],
+  "@dahaleez/typescript/prefer-temporal-over-libraries": ["error", { allow: ["date-fns/locale"] }],
+}
+```
+
+For optional checks against a trusted Git baseline, see
+[Protect the lint configuration](docs/design.md#protect-the-lint-configuration).
+
+
 ### Function complexity
 
-All presets check JavaScript and TypeScript functions. Each limit defaults
-to 20. A score of 20 passes and 21 reports an error. Set either limit to
+The TypeScript, React and Effect presets check JavaScript and TypeScript
+functions. Each limit defaults to 20. A score of 20 passes and 21 reports an error. Set either limit to
 `false` to disable just that check.
 
 ```ts

@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path"
 
 import type { Plugin, Rule } from "@oxlint/plugins"
 
+import { DESIGN_MODULES } from "../dist/entries/design.js"
 import { effect, EFFECT_MODULES } from "../dist/entries/effect.js"
 import { react, REACT_MODULES } from "../dist/entries/react.js"
 import { typescript, TYPESCRIPT_MODULES } from "../dist/entries/typescript.js"
@@ -19,6 +20,7 @@ const GENERATED =
 const MODULES: ReadonlyArray<readonly [string, ModuleManifest]> = [
   ...TYPESCRIPT_MODULES.map((manifest) => ["typescript()", manifest] as const),
   ...REACT_MODULES.map((manifest) => ["react()", manifest] as const),
+  ...DESIGN_MODULES.map((manifest) => ["design()", manifest] as const),
   ...EFFECT_MODULES.map((manifest) => ["effect()", manifest] as const),
 ]
 

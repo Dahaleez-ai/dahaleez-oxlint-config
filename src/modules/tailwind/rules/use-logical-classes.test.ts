@@ -8,6 +8,12 @@ const useLogical = (replacements: string) => ({
 
 ruleTester("tsx").run("use-logical-classes", useLogicalClasses, {
   valid: [
+    '<div className="ltr:ml-2 rtl:mr-2 md:rtl:pr-4 rtl:hover:text-left" />',
+    'h.div.class("ml-2")',
+    {
+      code: 'const h = local; h.div.class("ml-2", `p-${n}`)',
+      options: [{ ui: true }],
+    },
     'export const Row = () => <div className="ms-2 pe-4 text-start border-e rounded-ss" />\n',
     'export const Row = () => <div className="flex items-center gap-2 p-4" />\n',
     'export const Row = () => <div className="scroll-smooth overflow-x-auto mx-2 px-4 border-x" />\n',
@@ -18,6 +24,29 @@ ruleTester("tsx").run("use-logical-classes", useLogicalClasses, {
     'const cva = (value: string) => value\nexport const button = cva("ml-2")\n',
   ],
   invalid: [
+    {
+      code: '<div className="ltr:ml-2 rtl:mr-2 mr-4" />',
+      output: '<div className="ltr:ml-2 rtl:mr-2 me-4" />',
+      errors: [useLogical("`mr-4` → `me-4`")],
+    },
+    {
+      code: 'const base = "ml-2"; h.div.class(cn(base, options.class)); h.div.class(base)',
+      options: [{ ui: true }],
+      output: null,
+      errors: [useLogical("`ml-2` → `ms-2`")],
+    },
+    {
+      code: 'import * as Kit from "effect/ui/kit"; Kit.Toggle(h, {}).class("pr-2")',
+      options: [{ ui: true }],
+      output: null,
+      errors: [useLogical("`pr-2` → `pe-2`")],
+    },
+    {
+      code: 'const base = "ml-2"; <div className={base} />',
+      options: [{ ui: true }],
+      output: null,
+      errors: [useLogical("`ml-2` → `ms-2`")],
+    },
     {
       code: 'export const Row = () => <div className="ml-2 text-left" />\n',
       output: 'export const Row = () => <div className="ms-2 text-start" />\n',

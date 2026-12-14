@@ -44,13 +44,15 @@ export const typescriptManifest: ModuleManifest<
   | "no-unsafe-dictionary-type"
   | "no-useless-template-literal"
   | "no-widen-then-assert"
+  | "prefer-temporal"
+  | "prefer-temporal-over-libraries"
   | "require-readable-spacing"
   | "require-suppression-reason"
   | "typed-uninitialized-let"
 > = defineManifest({
   name: "@dahaleez/typescript",
   plugin: new URL("./plugin.js", import.meta.url).href,
-  enabledWhen: "always on, in every entry",
+  enabledWhen: "always on via `typescript()`, `react()` and `effect()`",
   rules: {
     "explicit-return-types": { offIn: [...TEST_FILES, ...JAVASCRIPT_FILES] },
     "max-cognitive-complexity": {},
@@ -83,6 +85,8 @@ export const typescriptManifest: ModuleManifest<
     "no-unsafe-dictionary-type": {},
     "no-useless-template-literal": {},
     "no-widen-then-assert": {},
+    "prefer-temporal": {},
+    "prefer-temporal-over-libraries": {},
     "require-readable-spacing": {},
     "require-suppression-reason": {},
     "typed-uninitialized-let": { offIn: JAVASCRIPT_FILES },

@@ -5,6 +5,11 @@ const splitClass = { messageId: "splitClass" }
 
 ruleTester("tsx").run("require-static-classes", requireStaticClasses, {
   valid: [
+    "h.div.class(`p-${n}`)",
+    {
+      code: 'const h = local; h.div.class("ml-2", `p-${n}`)',
+      options: [{ ui: true }],
+    },
     'const Chip = () => <div className="bg-blue-500 text-white" />\n',
     'const Chip = () => <div className={active ? "bg-red-500" : "bg-blue-500"} />\n',
     'const Chip = () => <div className={`flex ${active ? "bg-red-500" : "bg-blue-500"} ${className}`} />\n',
@@ -21,6 +26,16 @@ ruleTester("tsx").run("require-static-classes", requireStaticClasses, {
     "cn(`flex\\n${size}\\ttext-white`, count + 1)\n",
   ],
   invalid: [
+    {
+      code: "h.div.class(`p-${n}`)",
+      options: [{ ui: true }],
+      errors: [splitClass],
+    },
+    {
+      code: 'import {Toggle as T} from "effect/ui/kit"; T(h, {}).class("p-" + n)',
+      options: [{ ui: true }],
+      errors: [splitClass],
+    },
     {
       code: 'const classes = ["block", `bg-${tone}`].join(" ")\n',
       errors: [splitClass],

@@ -193,3 +193,26 @@ describe("typescript()", () => {
     ])
   })
 })
+
+it("checks native dates and runtime date library imports in the base preset", async () => {
+  const result = await lintProject({
+    config: CONFIG,
+    files: {
+      "src/time.ts":
+        'import "dayjs/plugin/utc"\nexport const parsed = Date.parse("2026-10-03")',
+      "src/clock.ts": "export const stamp = Date.now()",
+      "src/check.ts":
+        "export const check = (value: object): boolean => value instanceof Date",
+    },
+  })
+  expect(
+    findingsOf(result).filter(
+      (line) =>
+        line.includes("prefer-temporal") || line.includes("no-instanceof")
+    )
+  ).toStrictEqual([
+    "src/check.ts @dahaleez/typescript(prefer-temporal)",
+    "src/time.ts @dahaleez/typescript(prefer-temporal)",
+    "src/time.ts @dahaleez/typescript(prefer-temporal-over-libraries)",
+  ])
+})

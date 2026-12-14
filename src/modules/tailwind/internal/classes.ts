@@ -11,6 +11,9 @@ export const CLASS_ATTRIBUTE: RegExp =
 export const CLASS_BINDING: RegExp =
   /^[A-Za-z_$][\w$]*(?:class(?:es|name|names)?|styles?)$/iu
 
+export const classBinding = (name: string): boolean =>
+  CLASS_BINDING.test(name) || /^(?:styles?|classes|classNames?)$/u.test(name)
+
 /** Files without either word hold no class value these rules can read. */
 export const CLASS_MARKER: RegExp = /class|style/iu
 
@@ -80,5 +83,15 @@ export const isClassBuilderCall = (
   return (
     calleeName(call) === "cn" ||
     importedMember(context, callee, CLASS_BUILDER_MODULES) !== undefined
+  )
+}
+
+export const checkUi = (context: Context): boolean => {
+  const [options] = context.options
+  return (
+    typeof options === "object" &&
+    options !== null &&
+    !Array.isArray(options) &&
+    options["ui"] === true
   )
 }

@@ -2,10 +2,12 @@ import { defineRule } from "@oxlint/plugins"
 import type { Context, ESTree, Rule } from "@oxlint/plugins"
 
 import { ancestors } from "../../../lib/ast.ts"
+import { classVisitor, mayImportClasses } from "../internal/class-values.ts"
 import {
   attributeName,
+  checkUi,
   CLASS_ATTRIBUTE,
-  CLASS_BINDING,
+  classBinding,
   isClassBuilderCall,
 } from "../internal/classes.ts"
 
@@ -69,6 +71,9 @@ const logicalTwin = (token: string): string | undefined => {
     return undefined
   }
   const { prefix = "", utility = "", value, important = "" } = groups
+  if (/(?:^|:)(?:rtl|ltr):/u.test(prefix)) {
+    return undefined
+  }
   const twin =
     value === undefined
       ? (CORNERED.get(utility) ?? WHOLE.get(utility))
@@ -107,10 +112,7 @@ const inClassValue = (context: Context, node: ESTree.Node): boolean => {
       return CLASS_ATTRIBUTE.test(attributeName(ancestor))
     }
     if (ancestor.type === "VariableDeclarator") {
-      return (
-        ancestor.id.type === "Identifier" &&
-        CLASS_BINDING.test(ancestor.id.name)
-      )
+      return ancestor.id.type === "Identifier" && classBinding(ancestor.id.name)
     }
     if (
       ancestor.type === "CallExpression" &&
@@ -137,16 +139,60 @@ export const useLogicalClasses: Rule = defineRule({
         "Require a logical Tailwind utility over its physical left/right twin in class values, so a right-to-left layout mirrors.",
     },
     fixable: "code",
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        additionalProperties: false,
+        properties: { ui: { type: "boolean" } },
+      },
+    ],
     messages: {
       useLogical:
         "Use the logical utilities so the layout mirrors in right-to-left locales: {{replacements}}.",
     },
   },
   createOnce(context) {
+    let uiEnabled = false
+    const seen = new Set<ESTree.Node>()
+    const ui = classVisitor(context, (parts) => {
+      for (const { node, text } of parts) {
+        if (
+          seen.has(node) ||
+          (node.type !== "Identifier" &&
+            node.type !== "MemberExpression" &&
+            inClassValue(context, node))
+        ) {
+          continue
+        }
+        seen.add(node)
+        const { replacements } = rewrite(text)
+        if (replacements.length > 0) {
+          context.report({
+            node,
+            messageId: "useLogical",
+            data: { replacements: describe(replacements) },
+          })
+        }
+      }
+    })
     return {
+      JSXAttribute(node) {
+        if (uiEnabled) {
+          ui.JSXAttribute?.(node)
+        }
+      },
+      CallExpression(node) {
+        if (uiEnabled) {
+          ui.CallExpression?.(node)
+        }
+      },
       before() {
-        return PHYSICAL_ANYWHERE.test(context.sourceCode.text)
+        uiEnabled = checkUi(context)
+        seen.clear()
+        return (
+          PHYSICAL_ANYWHERE.test(context.sourceCode.text) ||
+          (uiEnabled && mayImportClasses(context))
+        )
       },
       Literal(node) {
         if (typeof node.value !== "string" || !inClassValue(context, node)) {

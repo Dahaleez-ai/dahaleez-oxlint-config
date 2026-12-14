@@ -1,5 +1,6 @@
 import { composeModules, offIn } from "../lib/compose.ts"
 import type { Composed } from "../lib/compose.ts"
+import { checkLintBaseline } from "../lib/lint-baseline.ts"
 import type { EntryConfig, ModuleManifest, RuleMap } from "../lib/types.ts"
 import { typescriptManifest } from "../modules/typescript/manifest.ts"
 import { vitestManifest } from "../modules/vitest/manifest.ts"
@@ -52,6 +53,7 @@ export const withBase = (
   options: TypescriptOptions,
   extra: Composed
 ): EntryConfig => {
+  checkLintBaseline(process.cwd(), process.env["DAHALEEZ_LINT_BASE"])
   const base = composeModules(TYPESCRIPT_MODULES, { vitest: options.vitest })
   return {
     plugins: [

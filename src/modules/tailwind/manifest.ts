@@ -11,7 +11,7 @@ export const tailwindManifest: ModuleManifest<
   enabledWhen: "auto-enabled when `tailwindcss` is a dependency",
   rules: {
     "prefer-cn": {},
-    "require-static-classes": {},
-    "use-logical-classes": {},
+    "require-static-classes": { setting: ["error", { ui: true }] },
+    "use-logical-classes": { setting: ["error", { ui: true }] },
   },
 })
