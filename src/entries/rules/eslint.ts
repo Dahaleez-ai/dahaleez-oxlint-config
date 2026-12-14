@@ -1,6 +1,7 @@
 import type { RuleMap } from "../../lib/types.ts"
 
 export const ESLINT_RULES: RuleMap = {
+  "eslint/accessor-pairs": "error",
   "eslint/array-callback-return": "error",
   "eslint/block-scoped-var": "error",
   "eslint/complexity": ["error", 20],
@@ -10,8 +11,10 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/default-param-last": "error",
   "eslint/eqeqeq": ["error", "always"],
   "eslint/for-direction": "error",
+  "eslint/func-name-matching": "error",
   "eslint/func-style": ["error", "expression"],
   "eslint/getter-return": "error",
+  "eslint/guard-for-in": "error",
   "eslint/max-depth": ["error", 4],
   "eslint/max-lines": [
     "error",
@@ -35,6 +38,7 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/no-const-assign": "error",
   "eslint/no-constant-binary-expression": "error",
   "eslint/no-constant-condition": "error",
+  "eslint/no-constructor-return": "error",
   "eslint/no-control-regex": "error",
   "eslint/no-debugger": "error",
   "eslint/no-delete-var": "error",
@@ -65,8 +69,10 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/no-labels": "error",
   "eslint/no-lone-blocks": "error",
   "eslint/no-lonely-if": "error",
+  "eslint/no-loop-func": "error",
   "eslint/no-loss-of-precision": "error",
   "eslint/no-misleading-character-class": "error",
+  "eslint/no-multi-assign": "error",
   "eslint/no-nested-ternary": "error",
   "eslint/no-new": "error",
   "eslint/no-new-func": "error",
@@ -101,6 +107,7 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/no-unmodified-loop-condition": "error",
   "eslint/no-unneeded-ternary": "error",
   "eslint/no-unreachable": "error",
+  "eslint/no-unreachable-loop": "error",
   "eslint/no-unsafe-finally": "error",
   "eslint/no-unsafe-negation": "error",
   "eslint/no-unsafe-optional-chaining": "error",
@@ -143,6 +150,7 @@ export const ESLINT_RULES: RuleMap = {
   "eslint/prefer-object-spread": "error",
   // why: typescript/prefer-promise-reject-errors checks the same calls with types, and both on would report each call twice.
   "eslint/prefer-promise-reject-errors": "off",
+  "eslint/prefer-regex-literals": "error",
   "eslint/prefer-rest-params": "error",
   "eslint/prefer-spread": "error",
   "eslint/prefer-template": "error",

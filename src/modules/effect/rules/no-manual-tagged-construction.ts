@@ -22,9 +22,10 @@ const enclosingCall = (
 ): ESTree.CallExpression | undefined => {
   let current = node
   for (let parent = current.parent; parent !== null; parent = parent.parent) {
+    const candidate = current
     if (
       parent.type === "CallExpression" &&
-      parent.arguments.some((argument) => argument === current)
+      parent.arguments.some((argument) => argument === candidate)
     ) {
       return parent
     }

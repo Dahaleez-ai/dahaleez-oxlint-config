@@ -95,9 +95,10 @@ const hasFakeClock = (context: Context, node: ESTree.Node): boolean => {
       return false
     }
     if (parent.type === "BlockStatement" || parent.type === "Program") {
+      const start = statement.start
       const last = parent.body.findLast((step) => {
         if (
-          step.end > statement.start ||
+          step.end > start ||
           step.type !== "ExpressionStatement" ||
           step.expression.type !== "CallExpression"
         ) {

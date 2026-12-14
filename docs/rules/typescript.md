@@ -12,6 +12,7 @@ In `typescript()`: always on via `typescript()`, `react()` and `effect()`.
 | [`no-array-filter-map`](#dahaleeztypescriptno-array-filter-map) | Disallow an array `filter` and `map` run back to back, which walks the array twice and allocates an intermediate array. |
 | [`no-array-for-each`](#dahaleeztypescriptno-array-for-each) | Disallow `Array#forEach`; Effect's `forEach` helpers and, with types, non-array receivers such as `Map` are allowed. |
 | [`no-array-method-this-argument`](#dahaleeztypescriptno-array-method-this-argument) | Disallow the `thisArg` argument of array callback methods; Effect's data-first helpers, whose second argument is the callback, are allowed. |
+| [`no-array-reverse`](#dahaleeztypescriptno-array-reverse) | Disallow `Array#reverse`, which reorders in place; Effect's `Array.reverse` and, with types, non-array receivers are allowed. |
 | [`no-array-sort`](#dahaleeztypescriptno-array-sort) | Disallow `Array#sort`, which reorders in place; Effect's `Array.sort` and, with types, non-array receivers are allowed. |
 | [`no-chained-type-assertions`](#dahaleeztypescriptno-chained-type-assertions) | Disallow chained type assertions (`x as unknown as T`), which discard the value's type and invent a new one. |
 | [`no-comments`](#dahaleeztypescriptno-comments) | Disallow prose comments except a single `// business-decision:` line explaining a business rule. Tool directives are allowed. |
@@ -100,6 +101,14 @@ Disallow `Array#forEach`; Effect's `forEach` helpers and, with types, non-array 
 ## `@dahaleez/typescript/no-array-method-this-argument`
 
 Disallow the `thisArg` argument of array callback methods; Effect's data-first helpers, whose second argument is the callback, are allowed.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/typescript/no-array-reverse`
+
+Disallow `Array#reverse`, which reorders in place; Effect's `Array.reverse` and, with types, non-array receivers are allowed.
 
 - **Default:** on
 - **Type information:** not needed

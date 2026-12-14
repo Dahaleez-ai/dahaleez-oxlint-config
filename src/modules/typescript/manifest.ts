@@ -19,6 +19,7 @@ export const typescriptManifest: ModuleManifest<
   | "no-array-filter-map"
   | "no-array-for-each"
   | "no-array-method-this-argument"
+  | "no-array-reverse"
   | "no-array-sort"
   | "no-chained-type-assertions"
   | "no-comments"
@@ -60,6 +61,7 @@ export const typescriptManifest: ModuleManifest<
     "no-array-filter-map": {},
     "no-array-for-each": {},
     "no-array-method-this-argument": {},
+    "no-array-reverse": {},
     "no-array-sort": {},
     "no-chained-type-assertions": {},
     "no-comments": {},

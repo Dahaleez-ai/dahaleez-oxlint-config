@@ -162,9 +162,10 @@ export const noNetworkInTransaction: Rule = defineRule({
     const insideTransaction = (node: ESTree.Node): boolean => {
       let child: ESTree.Node = node
       for (let parent = node.parent; parent !== null; parent = parent.parent) {
+        const candidate = child
         if (
           parent.type === "CallExpression" &&
-          ((parent.arguments.some((argument) => argument === child) &&
+          ((parent.arguments.some((argument) => argument === candidate) &&
             isTransactionMethod(parent.callee)) ||
             insidePipedTransaction(parent, child))
         ) {

@@ -61,9 +61,11 @@ export const resolvedInputs = (
 }
 
 interface DefinitionInputs {
-  reset(): void
+  readonly reset: () => void
   readonly collect: (call: ESTree.CallExpression) => void
-  values(services: () => TsrsServices | undefined): ReadonlySet<ESTree.Node>
+  readonly values: (
+    services: () => TsrsServices | undefined
+  ) => ReadonlySet<ESTree.Node>
 }
 
 /** Local definitions resolve by import. For definitions in other files, check the method's declaration in one batch. */

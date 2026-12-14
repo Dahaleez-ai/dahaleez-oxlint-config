@@ -82,7 +82,7 @@ describe.each(ENTRIES)("%s()", (_name, config) => {
   })
 
   it("decides every native correctness, suspicious and perf rule of its plugins", () => {
-    const plugins = new Set<string>(config.plugins ?? [])
+    const plugins = new Set<string>(config.plugins)
     const rules = config.rules ?? {}
     const undecided = nativeRules()
       .filter(

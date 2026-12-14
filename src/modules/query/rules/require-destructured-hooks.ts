@@ -66,7 +66,7 @@ export const requireDestructuredHooks: Rule = defineRule({
     }
     return {
       before() {
-        hooks = new Set(stringListOption(context, "hooks") ?? [])
+        hooks = new Set(stringListOption(context, "hooks"))
         candidates = []
       },
       VariableDeclarator(node) {

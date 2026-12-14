@@ -145,7 +145,7 @@ export const noResultUnionTypes: Rule = defineRule({
         const [options] = context.options
         discriminants =
           stringListOption(options, "discriminants") ?? DEFAULT_DISCRIMINANTS
-        allow = new Set(stringListOption(options, "allow") ?? [])
+        allow = new Set(stringListOption(options, "allow"))
         return importsFrom(context.sourceCode.ast, isEffectSource)
       },
       TSTypeAliasDeclaration(node) {

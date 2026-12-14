@@ -9,6 +9,7 @@ import { noArrayCallbackReference } from "./rules/no-array-callback-reference.ts
 import { noArrayFilterMap } from "./rules/no-array-filter-map.ts"
 import { noArrayForEach } from "./rules/no-array-for-each.ts"
 import { noArrayMethodThisArgument } from "./rules/no-array-method-this-argument.ts"
+import { noArrayReverse } from "./rules/no-array-reverse.ts"
 import { noArraySort } from "./rules/no-array-sort.ts"
 import { noChainedTypeAssertions } from "./rules/no-chained-type-assertions.ts"
 import { noComments } from "./rules/no-comments.ts"
@@ -47,6 +48,7 @@ const rules: RulesOf<typeof typescriptManifest> = {
   "no-array-filter-map": noArrayFilterMap,
   "no-array-for-each": noArrayForEach,
   "no-array-method-this-argument": noArrayMethodThisArgument,
+  "no-array-reverse": noArrayReverse,
   "no-array-sort": noArraySort,
   "no-chained-type-assertions": noChainedTypeAssertions,
   "no-comments": noComments,

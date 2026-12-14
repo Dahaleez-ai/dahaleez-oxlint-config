@@ -8,6 +8,7 @@ Every native oxlint rule `react()` decides, with its setting.
 
 | Rule | Setting |
 | --- | --- |
+| `eslint/accessor-pairs` | `"error"` |
 | `eslint/array-callback-return` | `"error"` |
 | `eslint/block-scoped-var` | `"error"` |
 | `eslint/complexity` | `["error",20]` |
@@ -17,8 +18,10 @@ Every native oxlint rule `react()` decides, with its setting.
 | `eslint/default-param-last` | `"error"` |
 | `eslint/eqeqeq` | `["error","always"]` |
 | `eslint/for-direction` | `"error"` |
+| `eslint/func-name-matching` | `"error"` |
 | `eslint/func-style` | `["error","expression"]` |
 | `eslint/getter-return` | `"error"` |
+| `eslint/guard-for-in` | `"error"` |
 | `eslint/max-depth` | `["error",4]` |
 | `eslint/max-lines` | `["error",{"max":400,"skipBlankLines":true,"skipComments":true}]` |
 | `eslint/max-lines-per-function` | `["error",{"max":150,"skipBlankLines":true,"skipComments":true}]` |
@@ -36,6 +39,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `eslint/no-const-assign` | `"error"` |
 | `eslint/no-constant-binary-expression` | `"error"` |
 | `eslint/no-constant-condition` | `"error"` |
+| `eslint/no-constructor-return` | `"error"` |
 | `eslint/no-control-regex` | `"error"` |
 | `eslint/no-debugger` | `"error"` |
 | `eslint/no-delete-var` | `"error"` |
@@ -65,8 +69,10 @@ Every native oxlint rule `react()` decides, with its setting.
 | `eslint/no-labels` | `"error"` |
 | `eslint/no-lone-blocks` | `"error"` |
 | `eslint/no-lonely-if` | `"error"` |
+| `eslint/no-loop-func` | `"error"` |
 | `eslint/no-loss-of-precision` | `"error"` |
 | `eslint/no-misleading-character-class` | `"error"` |
+| `eslint/no-multi-assign` | `"error"` |
 | `eslint/no-nested-ternary` | `"error"` |
 | `eslint/no-new` | `"error"` |
 | `eslint/no-new-func` | `"error"` |
@@ -100,6 +106,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `eslint/no-unmodified-loop-condition` | `"error"` |
 | `eslint/no-unneeded-ternary` | `"error"` |
 | `eslint/no-unreachable` | `"error"` |
+| `eslint/no-unreachable-loop` | `"error"` |
 | `eslint/no-unsafe-finally` | `"error"` |
 | `eslint/no-unsafe-negation` | `"error"` |
 | `eslint/no-unsafe-optional-chaining` | `"error"` |
@@ -129,6 +136,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `eslint/prefer-object-has-own` | `"error"` |
 | `eslint/prefer-object-spread` | `"error"` |
 | `eslint/prefer-promise-reject-errors` | `"off"` |
+| `eslint/prefer-regex-literals` | `"error"` |
 | `eslint/prefer-rest-params` | `"error"` |
 | `eslint/prefer-spread` | `"error"` |
 | `eslint/prefer-template` | `"error"` |
@@ -227,6 +235,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `oxc/bad-min-max-func` | `"error"` |
 | `oxc/bad-object-literal-comparison` | `"error"` |
 | `oxc/bad-replace-all-arg` | `"error"` |
+| `oxc/branches-sharing-code` | `"error"` |
 | `oxc/const-comparisons` | `"error"` |
 | `oxc/double-comparisons` | `"error"` |
 | `oxc/erasing-op` | `"error"` |
@@ -361,6 +370,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `typescript/dot-notation` | `"off"` |
 | `typescript/explicit-function-return-type` | `"off"` |
 | `typescript/explicit-module-boundary-types` | `"off"` |
+| `typescript/method-signature-style` | `"error"` |
 | `typescript/no-array-delete` | `"error"` |
 | `typescript/no-base-to-string` | `"error"` |
 | `typescript/no-confusing-non-null-assertion` | `"error"` |
@@ -456,6 +466,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `unicorn/consistent-empty-array-spread` | `"error"` |
 | `unicorn/consistent-function-scoping` | `"error"` |
 | `unicorn/error-message` | `"error"` |
+| `unicorn/explicit-timer-delay` | `"error"` |
 | `unicorn/filename-case` | `["error",{"case":"kebabCase"}]` |
 | `unicorn/new-for-builtins` | `"error"` |
 | `unicorn/no-abusive-eslint-disable` | `"error"` |
@@ -478,6 +489,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `unicorn/no-magic-array-flat-depth` | `"error"` |
 | `unicorn/no-negation-in-equality-check` | `"error"` |
 | `unicorn/no-new-array` | `"error"` |
+| `unicorn/no-object-as-default-parameter` | `"error"` |
 | `unicorn/no-single-promise-in-promise-methods` | `"error"` |
 | `unicorn/no-static-only-class` | `"error"` |
 | `unicorn/no-thenable` | `"error"` |
@@ -485,6 +497,7 @@ Every native oxlint rule `react()` decides, with its setting.
 | `unicorn/no-unnecessary-await` | `"error"` |
 | `unicorn/no-unnecessary-slice-end` | `"error"` |
 | `unicorn/no-unreadable-array-destructuring` | `"error"` |
+| `unicorn/no-useless-collection-argument` | `"error"` |
 | `unicorn/no-useless-error-capture-stack-trace` | `"error"` |
 | `unicorn/no-useless-fallback-in-spread` | `"error"` |
 | `unicorn/no-useless-length-check` | `"error"` |
@@ -500,18 +513,23 @@ Every native oxlint rule `react()` decides, with its setting.
 | `unicorn/prefer-array-some` | `"error"` |
 | `unicorn/prefer-at` | `"error"` |
 | `unicorn/prefer-bigint-literals` | `"error"` |
+| `unicorn/prefer-blob-reading-methods` | `"error"` |
 | `unicorn/prefer-class-fields` | `"error"` |
+| `unicorn/prefer-classlist-toggle` | `"error"` |
 | `unicorn/prefer-date-now` | `"error"` |
 | `unicorn/prefer-dom-node-append` | `"error"` |
 | `unicorn/prefer-import-meta-properties` | `"error"` |
 | `unicorn/prefer-includes` | `"error"` |
 | `unicorn/prefer-math-trunc` | `"error"` |
+| `unicorn/prefer-modern-dom-apis` | `"error"` |
 | `unicorn/prefer-modern-math-apis` | `"error"` |
 | `unicorn/prefer-native-coercion-functions` | `"error"` |
 | `unicorn/prefer-node-protocol` | `"error"` |
 | `unicorn/prefer-number-properties` | `"error"` |
+| `unicorn/prefer-object-from-entries` | `"error"` |
 | `unicorn/prefer-optional-catch-binding` | `"error"` |
 | `unicorn/prefer-regexp-test` | `"error"` |
+| `unicorn/prefer-response-static-json` | `"error"` |
 | `unicorn/prefer-set-has` | `"error"` |
 | `unicorn/prefer-set-size` | `"error"` |
 | `unicorn/prefer-single-call` | `"error"` |
@@ -523,7 +541,9 @@ Every native oxlint rule `react()` decides, with its setting.
 | `unicorn/prefer-structured-clone` | `"error"` |
 | `unicorn/prefer-top-level-await` | `"error"` |
 | `unicorn/prefer-type-error` | `"error"` |
+| `unicorn/require-array-join-separator` | `"error"` |
 | `unicorn/require-module-specifiers` | `"error"` |
+| `unicorn/require-number-to-fixed-digits-argument` | `"error"` |
 | `unicorn/require-post-message-target-origin` | `"error"` |
 | `unicorn/text-encoding-identifier-case` | `"error"` |
 | `unicorn/throw-new-error` | `"off"` |

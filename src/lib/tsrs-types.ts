@@ -5,7 +5,7 @@ export type TsrsRequest<T> = Generator<unknown, T, unknown>
 export type Batched<Args extends ReadonlyArray<unknown>, Result> = ((
   ...args: Args
 ) => Result) & {
-  gen(...args: Args): TsrsRequest<Result>
+  readonly gen: (...args: Args) => TsrsRequest<Result>
 }
 
 export interface TsrsNode {
@@ -14,9 +14,11 @@ export interface TsrsNode {
   readonly end: number
   readonly parent?: TsrsNode | undefined
   readonly modifiers?: ReadonlyArray<TsrsNode> | undefined
-  getStart(sourceFile?: TsrsSourceFile): number
-  getEnd(): number
-  forEachChild<T>(visitor: (node: TsrsNode) => T | undefined): T | undefined
+  readonly getStart: (sourceFile?: TsrsSourceFile) => number
+  readonly getEnd: () => number
+  readonly forEachChild: <T>(
+    visitor: (node: TsrsNode) => T | undefined
+  ) => T | undefined
 }
 
 export interface TsrsSourceFile extends TsrsNode {
@@ -38,8 +40,9 @@ export interface TsrsType {
   readonly id: number
   readonly flags: number
   readonly objectFlags: number
-  isUnionType(): boolean
-  isIntersectionType(): boolean
+  readonly isTupleType: () => boolean
+  readonly isUnionType: () => boolean
+  readonly isIntersectionType: () => boolean
   readonly getTypes: Batched<[], ReadonlyArray<TsrsType> | undefined>
   readonly getSymbol: Batched<[], TsrsSymbol | undefined>
   readonly getProperty: Batched<[name: string], TsrsSymbol | undefined>
@@ -53,15 +56,21 @@ export interface TsrsChecker {
   readonly getTypeAtLocation: ((
     nodes: ReadonlyArray<TsrsNode>
   ) => Array<TsrsType>) & {
-    gen(nodes: ReadonlyArray<TsrsNode>): TsrsRequest<Array<TsrsType>>
+    readonly gen: (
+      nodes: ReadonlyArray<TsrsNode>
+    ) => TsrsRequest<Array<TsrsType>>
   }
   readonly getSymbolAtLocation: ((
     nodes: ReadonlyArray<TsrsNode>
   ) => Array<TsrsSymbol | undefined>) & {
-    gen(
+    readonly gen: (
       nodes: ReadonlyArray<TsrsNode>
-    ): TsrsRequest<Array<TsrsSymbol | undefined>>
+    ) => TsrsRequest<Array<TsrsSymbol | undefined>>
   }
+  readonly getBaseConstraintOfType: Batched<
+    [type: TsrsType],
+    TsrsType | undefined
+  >
   readonly isArrayType: Batched<[type: TsrsType], boolean>
   readonly typeToString: Batched<[type: TsrsType], string>
   readonly getPropertiesOfType: Batched<
@@ -86,13 +95,13 @@ export interface TsrsCompilerOptions {
 }
 
 export interface TsrsProgram {
-  getCompilerOptions(): TsrsCompilerOptions
+  readonly getCompilerOptions: () => TsrsCompilerOptions
   readonly getSourceFile: Batched<[file: string], TsrsSourceFile | undefined>
   readonly getSourceFileMetadataByPath: Batched<
     [path: string],
     { readonly isDefaultLibrary: boolean } | undefined
   >
-  getProject(): TsrsProject
+  readonly getProject: () => TsrsProject
 }
 
 export interface TsrsProject {
@@ -124,20 +133,22 @@ export interface SnapshotParams {
 
 export interface TsrsSnapshot {
   readonly operation: { readonly createdPrograms?: ReadonlyArray<TsrsProgram> }
-  getConfiguredProject(configFileName: string): TsrsProject | undefined
-  update(params: SnapshotParams): TsrsSnapshot
-  dispose(): void
+  readonly getConfiguredProject: (
+    configFileName: string
+  ) => TsrsProject | undefined
+  readonly update: (params: SnapshotParams) => TsrsSnapshot
+  readonly dispose: () => void
 }
 
 export interface TsrsApi {
-  parseConfigFile(file: string): TsrsParsedCommandLine
-  parseCommandLine(commandLine: ReadonlyArray<string>): void
-  createSnapshot(params?: SnapshotParams): TsrsSnapshot
-  batch<T>(...requests: ReadonlyArray<TsrsRequest<T>>): Array<T>
+  readonly parseConfigFile: (file: string) => TsrsParsedCommandLine
+  readonly parseCommandLine: (commandLine: ReadonlyArray<string>) => void
+  readonly createSnapshot: (params?: SnapshotParams) => TsrsSnapshot
+  readonly batch: <T>(...requests: ReadonlyArray<TsrsRequest<T>>) => Array<T>
 }
 
 export interface TsrsAst {
-  skipTrivia(text: string, position: number): number
+  readonly skipTrivia: (text: string, position: number) => number
 }
 
 /** TypeScript 7 `TypeFlags`, as tsrs numbers them. */
@@ -188,15 +199,19 @@ export interface TsrsFile {
   readonly program: TsrsProgram
   readonly sourceFile: TsrsSourceFile
   /** The innermost tsrs node with this ESTree node's range. */
-  tsNode(node: ESTree.Node): TsrsNode | undefined
+  readonly tsNode: (node: ESTree.Node) => TsrsNode | undefined
   /** `getTypeAtLocation` for many nodes in one request; `undefined` where no tsrs node matches. */
-  typesOf(nodes: ReadonlyArray<ESTree.Node>): Array<TsrsType | undefined>
+  readonly typesOf: (
+    nodes: ReadonlyArray<ESTree.Node>
+  ) => Array<TsrsType | undefined>
   /** `getSymbolAtLocation` for many nodes in one request. */
-  symbolsOf(nodes: ReadonlyArray<ESTree.Node>): Array<TsrsSymbol | undefined>
+  readonly symbolsOf: (
+    nodes: ReadonlyArray<ESTree.Node>
+  ) => Array<TsrsSymbol | undefined>
   /** Every declaration of the symbol sits in a default library file (`lib.*.d.ts`). */
-  isDefaultLibrarySymbol(symbol: TsrsSymbol | undefined): boolean
+  readonly isDefaultLibrarySymbol: (symbol: TsrsSymbol | undefined) => boolean
   /** Run request generators (`type.getTypes.gen()`, `checker.typeToString.gen(type)`) in one round trip. */
-  batch<T>(requests: ReadonlyArray<TsrsRequest<T>>): Array<T>
+  readonly batch: <T>(requests: ReadonlyArray<TsrsRequest<T>>) => Array<T>
 }
 
 export interface TsrsServices {
@@ -207,5 +222,5 @@ export interface TsrsServices {
    * turns tsrs off for the rest of this file. Make every request before the
    * first report, so a failure leaves nothing half reported.
    */
-  run<T>(work: (file: TsrsFile) => T): T | undefined
+  readonly run: <T>(work: (file: TsrsFile) => T) => T | undefined
 }

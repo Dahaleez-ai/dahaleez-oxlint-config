@@ -83,8 +83,9 @@ const discover = (context: Context): string | null => {
     return null
   }
   for (;;) {
+    const directory = dir
     const files = entries.flatMap((file) => {
-      const path = join(dir, file)
+      const path = join(directory, file)
       return isEntry(path) ? [path] : []
     })
     if (files.length > 0) {

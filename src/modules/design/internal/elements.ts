@@ -205,7 +205,7 @@ const builder = (
       }
     }
   }
-  for (const call of calls.reverse()) {
+  for (const call of calls.toReversed()) {
     if (call.callee.type === "MemberExpression") {
       method(context, data, memberName(call.callee), call.arguments)
     }
