@@ -84,12 +84,37 @@ The shared static and logical class checks run once. To give agents your
 exact replacement utilities, component imports and variants, follow the
 [design configuration examples](docs/design.md).
 
+### XState 6
+
+The [13 machine checks](docs/rules/xstate.md) run as errors when TypeScript,
+React or Effect detects XState 6. They follow imports and aliases from
+`xstate` and `@xstate/effect`, including `setupEffect().createMachine()`.
+The checks cover transition results, rejected events, queued actions,
+purity, invoke and spawn configuration, and removed v5 APIs.
+
+Use `effect({ xstate: true })` when a workspace root cannot see the dependency.
+For a mixed v5 and v6 workspace, keep the v6 rules in the v6 package config.
+You can also apply the standalone preset alongside another Oxlint config.
+
+```ts
+import { xstate } from "dahaleez-oxlint-config/xstate"
+import { defineConfig } from "oxlint"
+
+export default defineConfig({ extends: [xstate()] })
+```
+
+The rules check static sibling targets and unconditional cycles between
+simple siblings. Dynamic targets and state maps assembled with spreads
+need runtime tests. Keep the official `xstate-effect/no-inline-effect` check
+for inline Effect logic. The compatibility suite exercises XState
+`6.0.0-beta.12` and `@xstate/effect` `1.0.0-beta.5`.
+
 ## Rules
 
-- 440 rules with `typescript()`, 578 with `react()` and 505 with `effect()`,
+- 453 rules with `typescript()`, 591 with `react()` and 518 with `effect()`,
   counted with every library module on. Opting into JSDoc adds five checks.
 - `design()` enables 86 checks, including two shared with React. The package
-  ships 237 custom rules. Project-specific checks use the contracts and
+  ships 250 custom rules. Project-specific checks use the contracts and
   token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
 - The base presets turn off a few rules in test files, config files,
@@ -151,6 +176,7 @@ library is in your `package.json`.
 
 | Module | Entry | Turns on with |
 | --- | --- | --- |
+| `@dahaleez/xstate` | TypeScript, React and Effect | `xstate` 6 or `@xstate/effect` alone |
 | `@dahaleez/vitest` | TypeScript, React and Effect | `vitest` or `@effect/vitest` |
 | `@dahaleez/query` | `react()` | `@tanstack/react-query` |
 | `@dahaleez/tailwind` | `react()` | `tailwindcss` |
@@ -167,6 +193,7 @@ react({ i18n: false, tailwind: true })
 ```ts
 typescript({
   vitest: true, // force the Vitest rules on or off
+  xstate: true, // force v6 checks when detection is unavailable
   typeCheck: true, // report TypeScript compiler errors (default: true)
 })
 

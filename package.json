@@ -27,7 +27,8 @@
     "i18n",
     "oxfmt",
     "formatter",
-    "tsconfig"
+    "tsconfig",
+    "xstate"
   ],
   "engines": {
     "node": ">=22.18.0"
@@ -57,12 +58,17 @@
     },
     "./tsconfig": "./tsconfig/base.json",
     "./tsconfig/*": "./tsconfig/*.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./xstate": {
+      "types": "./dist/entries/xstate.d.ts",
+      "default": "./dist/entries/xstate.js"
+    }
   },
   "files": [
     "dist",
     "tsconfig",
     "skills",
+    "THIRD_PARTY_NOTICES.md",
     "!dist/**/*.test.*"
   ],
   "scripts": {
@@ -106,6 +112,7 @@
     "@effect/tsgo": "0.77.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
+    "@xstate/effect": "1.0.0-beta.5",
     "effect": "4.2.1",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
@@ -113,6 +120,7 @@
     "react": "^19.3.1",
     "tsrs": "7.1.0-rc.4",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "xstate": "6.0.0-beta.12"
   }
 }

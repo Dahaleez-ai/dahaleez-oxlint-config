@@ -4,6 +4,7 @@ import { checkLintBaseline } from "../lib/lint-baseline.ts"
 import type { EntryConfig, ModuleManifest, RuleMap } from "../lib/types.ts"
 import { typescriptManifest } from "../modules/typescript/manifest.ts"
 import { vitestManifest } from "../modules/vitest/manifest.ts"
+import { xstateManifest } from "../modules/xstate/manifest.ts"
 import {
   CONFIG_FILES,
   DECLARATION_FILES,
@@ -18,6 +19,7 @@ import {
   TYPESCRIPT_BASE_RULES,
   TYPESCRIPT_FILES,
 } from "./rules/typescript.ts"
+import { usesXstate6 } from "./xstate.ts"
 
 export interface TypescriptOptions {
   /** Per-function limits. Each defaults to 20. Set either check to false to disable it. */
@@ -27,6 +29,8 @@ export interface TypescriptOptions {
   }
   /** `@dahaleez/vitest` rules and the built-in `vitest/*` set. Detected from `vitest` or `@effect/vitest`. */
   readonly vitest?: boolean
+  /** Enforce XState 6 machine rules. Auto-detected for xstate v6 or @xstate/effect. */
+  readonly xstate?: boolean
   /** Allow declaration JSDoc and validate the tags authors supply. Defaults to false. */
   readonly jsdoc?: boolean
   /** Report TypeScript errors in the lint run, through tsrs. Defaults to `true`. */
@@ -36,6 +40,7 @@ export interface TypescriptOptions {
 export const TYPESCRIPT_MODULES: ReadonlyArray<ModuleManifest> = [
   typescriptManifest,
   vitestManifest,
+  xstateManifest,
 ]
 
 const complexityRules = (limits: TypescriptOptions["complexity"]): RuleMap => {
@@ -57,7 +62,10 @@ export const withBase = (
   extra: Composed
 ): EntryConfig => {
   checkLintBaseline(process.cwd(), process.env["DAHALEEZ_LINT_BASE"])
-  const base = composeModules(TYPESCRIPT_MODULES, { vitest: options.vitest })
+  const base = composeModules(TYPESCRIPT_MODULES, {
+    vitest: options.vitest,
+    xstate: options.xstate ?? usesXstate6(),
+  })
   return {
     plugins: [
       ...new Set([
