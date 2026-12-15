@@ -88,8 +88,8 @@ exact replacement utilities, component imports and variants, follow the
 
 - 440 rules with `typescript()`, 578 with `react()` and 505 with `effect()`,
   counted with every library module on. Opting into JSDoc adds five checks.
-- `design()` enables 54 checks, including two shared with React. The package
-  ships 205 custom rules. Project-specific checks use the contracts and
+- `design()` enables 86 checks, including two shared with React. The package
+  ships 237 custom rules. Project-specific checks use the contracts and
   token inventories you supply.
 - The lint run also reports TypeScript compiler errors.
 - The base presets turn off a few rules in test files, config files,

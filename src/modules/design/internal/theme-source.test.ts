@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -43,4 +43,27 @@ it("keeps the theme import budget bounded for cyclic imports", async () => {
   await expect(themeFor(root, entry)).rejects.toThrow(
     /too many|circular|cycle|recursion/iu
   )
+})
+
+it("resolves style-only CSS exports and confines them to their package", async () => {
+  const entry = join(root, "imports.css")
+  const pkg = join(root, "node_modules", "styles")
+  const manifest = join(pkg, "package.json")
+  mkdirSync(pkg, { recursive: true })
+  writeFileSync(
+    manifest,
+    JSON.stringify({ exports: { ".": { style: "./tokens.css" } } })
+  )
+  writeFileSync(join(pkg, "tokens.css"), "@theme { --color-ink: #112233 }")
+  writeFileSync(entry, '@import "styles";')
+  const theme = await themeFor(root, entry)
+  expect(theme.compiler.resolveThemeValue("--color-ink")).toBe("#112233")
+  writeFileSync(
+    manifest,
+    JSON.stringify({ exports: { ".": { style: "./../../other.css" } } })
+  )
+  writeFileSync(join(root, "other.css"), "@theme { --color-ink: #112233 }")
+  const other = join(root, "alternate.css")
+  writeFileSync(other, '@import "styles";')
+  await expect(themeFor(root, other)).rejects.toThrow(/exports|package/i)
 })

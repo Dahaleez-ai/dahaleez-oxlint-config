@@ -13,6 +13,8 @@ export interface Candidate {
 
 export interface Match {
   readonly known: boolean
+  readonly light?: number | undefined
+  readonly dark?: number | undefined
   readonly suggestion?: string
 }
 
@@ -257,6 +259,51 @@ const suggest = (
   return generated(compiler, change) ? change : undefined
 }
 
+const luminance = (
+  theme: CompiledTheme,
+  key: string,
+  dark: boolean
+): number | undefined => {
+  const { compiler, variables } = theme
+  let name = key
+  for (let depth = 0; depth < 8; depth += 1) {
+    if (variables.ambiguous.has(name)) {
+      return undefined
+    }
+    const raw =
+      (dark ? variables.dark.get(name) : undefined) ??
+      variables.light.get(name) ??
+      compiler.resolveThemeValue(name)
+    if (raw === undefined) {
+      return undefined
+    }
+    const alias = /^var\(\s*(--[\w-]+)\s*\)$/u.exec(raw)?.[1]
+    if (alias === undefined) {
+      const color = colorValue(compiler, raw)
+      return color?.alpha === 1
+        ? color.to("srgb").toGamut().luminance
+        : undefined
+    }
+    name = alias
+  }
+  return undefined
+}
+
+const colorMatch = (
+  theme: CompiledTheme,
+  base: string
+): Pick<Match, "light" | "dark"> => {
+  const name = /^(?:text|bg)-([\w-]+)$/u.exec(base)?.[1]
+  if (name === undefined) {
+    return {}
+  }
+  const key = `--color-${name}`
+  return {
+    light: luminance(theme, key, false),
+    dark: luminance(theme, key, true),
+  }
+}
+
 const check = (theme: CompiledTheme, candidate: Candidate): Match => {
   const { compiler, selectors } = theme
   let results = cache.get(compiler)
@@ -274,7 +321,11 @@ const check = (theme: CompiledTheme, candidate: Candidate): Match => {
     /^(?:dark|group|peer|light)(?:\/[\w-]+)?$/u.test(base) ||
     generated(compiler, token)
   const suggestion = suggest(compiler, candidate, known)
-  const result = suggestion !== undefined ? { known, suggestion } : { known }
+  const colors = known ? colorMatch(theme, base) : {}
+  const result =
+    suggestion !== undefined
+      ? { known, suggestion, ...colors }
+      : { known, ...colors }
   results.set(token, result)
   return result
 }

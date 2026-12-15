@@ -1,10 +1,11 @@
 import { existsSync, realpathSync, statSync } from "node:fs"
-import { createRequire } from "node:module"
+import { createRequire, findPackageJSON } from "node:module"
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
 
 import { parse } from "postcss"
 import { __unstable__loadDesignSystem as loadDesignSystem } from "tailwindcss"
 
+import { isPlainObject } from "../../../lib/decode.ts"
 import { addSelectors, readBoundedFile } from "./stylesheet-files.ts"
 
 export type Compiler = Awaited<ReturnType<typeof loadDesignSystem>>
@@ -15,7 +16,14 @@ interface Sheet {
   readonly content: string
 }
 
+export interface ThemeVariables {
+  readonly light: Map<string, string>
+  readonly dark: Map<string, string>
+  readonly ambiguous: Set<string>
+}
+
 export interface CompiledTheme {
+  readonly variables: ThemeVariables
   readonly compiler: Compiler
   readonly selectors: ReadonlySet<string>
   readonly files: ReadonlyMap<string, string>
@@ -40,6 +48,40 @@ const local = (root: string, path: string): boolean => {
   return !isAbsolute(name) && name !== ".." && !name.startsWith(`..${sep}`)
 }
 
+/** A CSS import can expose just the style condition, which Node resolution ignores. */
+const styleExport = (base: string, id: string): string | undefined => {
+  if (!/^(?:@[\w-]+\/)?[\w-]+$/u.test(id)) {
+    return undefined
+  }
+  const manifest = findPackageJSON(id, join(base, "package.json"))
+  if (manifest === undefined) {
+    return undefined
+  }
+  const data: unknown = JSON.parse(
+    readBoundedFile(manifest, 256 * 1024)?.toString("utf8") ?? "{}"
+  )
+  if (
+    !isPlainObject(data) ||
+    !("exports" in data) ||
+    !isPlainObject(data.exports)
+  ) {
+    return undefined
+  }
+  const item = "." in data.exports ? data.exports["."] : data.exports
+  if (
+    !isPlainObject(item) ||
+    !("style" in item) ||
+    typeof item.style !== "string" ||
+    !item.style.startsWith("./") ||
+    !item.style.endsWith(".css")
+  ) {
+    return undefined
+  }
+  const root = realpathSync(dirname(manifest))
+  const path = realpathSync(resolve(root, item.style))
+  return local(root, path) ? path : undefined
+}
+
 const packageFile = (base: string, id: string): string => {
   const source = id === "tailwindcss" ? "tailwindcss/index.css" : id
   try {
@@ -50,6 +92,10 @@ const packageFile = (base: string, id: string): string => {
         source
       )
     ) {
+      const css = styleExport(base, id)
+      if (css !== undefined) {
+        return css
+      }
       throw error
     }
     return createRequire(import.meta.url).resolve(source)
@@ -72,9 +118,39 @@ const stylesheet = (root: string, base: string, id: string): string => {
   return file
 }
 
+const collectVariables = (
+  css: ReturnType<typeof parse>,
+  variables: ThemeVariables
+): void => {
+  css.walkDecls(/^--/u, (decl) => {
+    const parent = decl.parent
+    if (parent?.type !== "rule") {
+      return
+    }
+    const selector = parent.selector.trim()
+    const map = selector === ":root" ? variables.light : variables.dark
+    if (
+      parent.parent?.type !== "root" ||
+      !/^(?::root|(?:[.]dark|:root[.]dark|\[data-theme=["']?dark["']?\]))$/u.test(
+        selector
+      ) ||
+      (map.has(decl.prop) && map.get(decl.prop) !== decl.value)
+    ) {
+      variables.ambiguous.add(decl.prop)
+    } else {
+      map.set(decl.prop, decl.value)
+    }
+  })
+}
+
 const compile = async (root: string, entry: string): Promise<CompiledTheme> => {
   const files = new Map<string, string>()
   const selectors = new Set<string>()
+  const variables: ThemeVariables = {
+    light: new Map(),
+    dark: new Map(),
+    ambiguous: new Set(),
+  }
   let remaining = 1024 * 1024
   let attempts = 0
   const load = (path: string): Sheet => {
@@ -94,6 +170,7 @@ const compile = async (root: string, entry: string): Promise<CompiledTheme> => {
     parsed.walkAtRules(/^(?:config|plugin)$/iu, () => {
       throw new Error("JavaScript theme modules are not evaluated.")
     })
+    collectVariables(parsed, variables)
     parsed.walkRules((rule) => addSelectors(selectors, rule.selector))
     return { path, base: dirname(path), content }
   }
@@ -104,7 +181,7 @@ const compile = async (root: string, entry: string): Promise<CompiledTheme> => {
     loadStylesheet: (id, base) =>
       Promise.resolve(load(stylesheet(root, base, id))),
   })
-  return { compiler, selectors, files }
+  return { compiler, selectors, files, variables }
 }
 
 const themes = new Map<string, CompiledTheme>()
