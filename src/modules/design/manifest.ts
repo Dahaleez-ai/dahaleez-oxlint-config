@@ -4,35 +4,61 @@ import type { ModuleManifest } from "../../lib/types.ts"
 export type DesignRule =
   | "animation-duration"
   | "application-styling"
+  | "aria-label-needs-role"
+  | "classname-passthrough"
+  | "closed-variants"
+  | "complete-truncation"
   | "component-boundaries"
   | "component-contracts"
   | "concentric-radius"
   | "contain-overlay-scroll"
   | "exit-content"
+  | "font-preload-crossorigin"
   | "form-ownership"
+  | "icon-button-label"
   | "icon-identity"
   | "icon-swap"
+  | "image-needs-name"
+  | "inert-when-invisible"
+  | "input-autocomplete"
   | "input-font-size"
   | "interruptible-animation"
+  | "label-in-name"
   | "label-selection"
+  | "lazy-motion-features"
   | "letter-spacing"
   | "loading-placeholder"
   | "max-blur"
   | "min-hit-area"
+  | "minmax-fr-tracks"
+  | "muted-autoplay"
+  | "no-dangling-label"
+  | "no-dead-variants"
   | "no-forced-scrollbars"
   | "no-global-component-styles"
+  | "no-hidden-focusable"
+  | "no-hidden-live-region"
   | "no-icon-glyphs"
+  | "no-measure-on-animated"
+  | "no-number-input-for-codes"
+  | "no-paste-block"
+  | "no-press-when-disabled"
   | "no-raw-svg-colors"
+  | "no-squashed-icons"
   | "no-static-styles"
   | "no-static-viewport-height"
   | "no-stretched-sticky"
+  | "no-transition-all"
   | "no-unknown-classes"
   | "no-viewport-width"
   | "no-weakened-lint"
+  | "overlay-fits-viewport"
   | "overlay-lifetime"
+  | "pausable-video"
   | "pointer-cursor"
   | "prefer-auto-fill"
   | "prefer-min-size"
+  | "reduced-motion-scroll"
   | "registered-components"
   | "require-background-fallback"
   | "require-background-repeat"
@@ -49,11 +75,17 @@ export type DesignRule =
   | "require-variable-fallback"
   | "require-visible-focus"
   | "require-wrap-gap"
+  | "stable-live-region"
   | "stylesheet-policy"
   | "tabular-numerals"
+  | "text-contrast"
   | "text-swap"
+  | "touch-action-on-drag"
   | "transform-origin"
+  | "transition-covers-change"
+  | "unique-layout-id"
   | "use-tokens"
+  | "valid-transition-list"
 
 export const designManifest: ModuleManifest<DesignRule> = defineManifest({
   name: "@dahaleez/design",
@@ -63,35 +95,61 @@ export const designManifest: ModuleManifest<DesignRule> = defineManifest({
   rules: {
     "animation-duration": {},
     "application-styling": {},
+    "aria-label-needs-role": {},
+    "classname-passthrough": {},
+    "closed-variants": {},
+    "complete-truncation": {},
     "component-boundaries": {},
     "component-contracts": {},
     "concentric-radius": {},
     "contain-overlay-scroll": {},
     "exit-content": {},
+    "font-preload-crossorigin": {},
     "form-ownership": {},
+    "icon-button-label": {},
     "icon-identity": {},
     "icon-swap": {},
+    "image-needs-name": {},
+    "inert-when-invisible": {},
+    "input-autocomplete": {},
     "input-font-size": {},
     "interruptible-animation": {},
+    "label-in-name": {},
     "label-selection": {},
+    "lazy-motion-features": {},
     "letter-spacing": {},
     "loading-placeholder": {},
     "max-blur": {},
     "min-hit-area": {},
+    "minmax-fr-tracks": {},
+    "muted-autoplay": {},
+    "no-dangling-label": {},
+    "no-dead-variants": {},
     "no-forced-scrollbars": {},
     "no-global-component-styles": {},
+    "no-hidden-focusable": {},
+    "no-hidden-live-region": {},
     "no-icon-glyphs": {},
+    "no-measure-on-animated": {},
+    "no-number-input-for-codes": {},
+    "no-paste-block": {},
+    "no-press-when-disabled": {},
     "no-raw-svg-colors": {},
+    "no-squashed-icons": {},
     "no-static-styles": {},
     "no-static-viewport-height": {},
     "no-stretched-sticky": {},
+    "no-transition-all": {},
     "no-unknown-classes": {},
     "no-viewport-width": {},
     "no-weakened-lint": {},
+    "overlay-fits-viewport": {},
     "overlay-lifetime": {},
+    "pausable-video": {},
     "pointer-cursor": {},
     "prefer-auto-fill": {},
     "prefer-min-size": {},
+    "reduced-motion-scroll": {},
     "registered-components": {},
     "require-background-fallback": {},
     "require-background-repeat": {},
@@ -108,10 +166,16 @@ export const designManifest: ModuleManifest<DesignRule> = defineManifest({
     "require-variable-fallback": {},
     "require-visible-focus": {},
     "require-wrap-gap": {},
+    "stable-live-region": {},
     "stylesheet-policy": {},
     "tabular-numerals": {},
+    "text-contrast": {},
     "text-swap": {},
+    "touch-action-on-drag": {},
     "transform-origin": {},
+    "transition-covers-change": {},
+    "unique-layout-id": {},
     "use-tokens": {},
+    "valid-transition-list": {},
   },
 })

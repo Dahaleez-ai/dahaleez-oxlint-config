@@ -8,35 +8,61 @@ In `design()`: enabled by design() unless excluded, with project contracts appli
 | --- | --- |
 | [`animation-duration`](#dahaleezdesignanimation-duration) | Limit routine transition durations to the component or project budget. |
 | [`application-styling`](#dahaleezdesignapplication-styling) | Keep direct classes, styles and DOM styling in shared primitives when application styling is restricted. |
+| [`aria-label-needs-role`](#dahaleezdesignaria-label-needs-role) | Require a nameable role for labels on generic div and span elements. |
+| [`classname-passthrough`](#dahaleezdesignclassname-passthrough) | Forward class props accepted by registered components that allow caller styling. |
+| [`closed-variants`](#dahaleezdesignclosed-variants) | Keep registered components' variant prop types within their configured choices. |
+| [`complete-truncation`](#dahaleezdesigncomplete-truncation) | Complete the overflow, wrapping and box properties needed for text truncation. |
 | [`component-boundaries`](#dahaleezdesigncomponent-boundaries) | Keep component implementation imports behind declared public entry points. |
 | [`component-contracts`](#dahaleezdesigncomponent-contracts) | Use configured component imports, supported variants and public styling contracts. |
 | [`concentric-radius`](#dahaleezdesignconcentric-radius) | Keep the corners of a single nested panel concentric with its uniformly padded parent. |
 | [`contain-overlay-scroll`](#dahaleezdesigncontain-overlay-scroll) | Contain vertical scroll chaining inside a scrollable dialog. |
 | [`exit-content`](#dahaleezdesignexit-content) | Retain configured overlay content through its exit transition. |
+| [`font-preload-crossorigin`](#dahaleezdesignfont-preload-crossorigin) | Use the same CORS mode for font preloads and font requests. |
 | [`form-ownership`](#dahaleezdesignform-ownership) | Require submit controls to reference an existing form in a fully inspectable document. |
+| [`icon-button-label`](#dahaleezdesignicon-button-label) | Require an accessible name on exposed icon-only buttons. |
 | [`icon-identity`](#dahaleezdesignicon-identity) | Require approved icon sources, sizes, slots and props in configured icon slots. |
 | [`icon-swap`](#dahaleezdesignicon-swap) | Require a motion-aware transition when a configured control switches icons. |
+| [`image-needs-name`](#dahaleezdesignimage-needs-name) | Give visible elements with explicit image or graphic roles an accessible name. |
+| [`inert-when-invisible`](#dahaleezdesigninert-when-invisible) | Keep Motion controls that animate to zero opacity out of the tab order. |
+| [`input-autocomplete`](#dahaleezdesigninput-autocomplete) | Declare an autocomplete purpose on identifiable email, phone and password inputs. |
 | [`input-font-size`](#dahaleezdesigninput-font-size) | Require a minimum mobile font size on text inputs and textareas to avoid automatic zoom. |
 | [`interruptible-animation`](#dahaleezdesigninterruptible-animation) | Prefer interruptible transitions over keyframes on configured surfaces. |
+| [`label-in-name`](#dahaleezdesignlabel-in-name) | Include the visible text of a button or link in its accessible name. |
 | [`label-selection`](#dahaleezdesignlabel-selection) | Keep labels on configured controls from being selected accidentally. |
+| [`lazy-motion-features`](#dahaleezdesignlazy-motion-features) | Require a Motion feature bundle supporting layout, drag and pan on lazy elements. |
 | [`letter-spacing`](#dahaleezdesignletter-spacing) | Restrict tracking to approved utilities for the text’s script. |
 | [`loading-placeholder`](#dahaleezdesignloading-placeholder) | Require the configured placeholder in an initial loading branch. |
 | [`max-blur`](#dahaleezdesignmax-blur) | Limit filter and backdrop blur to the project budget. |
 | [`min-hit-area`](#dahaleezdesignmin-hit-area) | Require a minimum target size for controls with explicit dimensions. |
+| [`minmax-fr-tracks`](#dahaleezdesignminmax-fr-tracks) | Give flexible grid columns a zero minimum when their content can force them wider. |
+| [`muted-autoplay`](#dahaleezdesignmuted-autoplay) | Mute autoplaying videos that have no native controls. |
+| [`no-dangling-label`](#dahaleezdesignno-dangling-label) | Require explicit labels to reference a labelable control in a fully inspectable document. |
+| [`no-dead-variants`](#dahaleezdesignno-dead-variants) | Reject Tailwind variants that cannot match the native element. |
 | [`no-forced-scrollbars`](#dahaleezdesignno-forced-scrollbars) | Prefer automatic overflow to forcing scrollbars on empty or short content. |
 | [`no-global-component-styles`](#dahaleezdesignno-global-component-styles) | Disallow global CSS overrides targeting component attributes and protected class names. |
+| [`no-hidden-focusable`](#dahaleezdesignno-hidden-focusable) | Keep keyboard focus out of aria-hidden subtrees. |
+| [`no-hidden-live-region`](#dahaleezdesignno-hidden-live-region) | Keep live regions exposed to assistive technology. |
 | [`no-icon-glyphs`](#dahaleezdesignno-icon-glyphs) | Use an icon component or descriptive text for icon-only controls. |
+| [`no-measure-on-animated`](#dahaleezdesignno-measure-on-animated) | Prevent a Motion element from animating a dimension from its own useMeasure ref. |
+| [`no-number-input-for-codes`](#dahaleezdesignno-number-input-for-codes) | Preserve leading zeros and formatting in codes, card numbers, postcodes and telephone numbers. |
+| [`no-paste-block`](#dahaleezdesignno-paste-block) | Allow pasting into editable fields unless the handler processes the pasted content. |
+| [`no-press-when-disabled`](#dahaleezdesignno-press-when-disabled) | Guard press scaling on native controls that can be disabled. |
 | [`no-raw-svg-colors`](#dahaleezdesignno-raw-svg-colors) | Use currentColor or semantic color variables for SVG paint attributes. |
+| [`no-squashed-icons`](#dahaleezdesignno-squashed-icons) | Keep SVG icons and checkboxes from shrinking beside growing text in a flex row. |
 | [`no-static-styles`](#dahaleezdesignno-static-styles) | Move inline styles and style tags to classes and pass runtime values through CSS custom properties. |
 | [`no-static-viewport-height`](#dahaleezdesignno-static-viewport-height) | Use a dynamic viewport height for full-height mobile layouts. |
 | [`no-stretched-sticky`](#dahaleezdesignno-stretched-sticky) | Prevent a sticky grid item from stretching to the full height of its track. |
+| [`no-transition-all`](#dahaleezdesignno-transition-all) | Require explicit transition properties instead of transitioning every property. |
 | [`no-unknown-classes`](#dahaleezdesignno-unknown-classes) | Check complete class names and variants against the project's Tailwind CSS theme. |
 | [`no-viewport-width`](#dahaleezdesignno-viewport-width) | Avoid viewport-wide elements that can overflow a scrollable page. |
 | [`no-weakened-lint`](#dahaleezdesignno-weakened-lint) | Reject local suppressions and weakened Oxlint settings for protected design rules. |
+| [`overlay-fits-viewport`](#dahaleezdesignoverlay-fits-viewport) | Keep tall content reachable inside vertically centered fixed panels. |
 | [`overlay-lifetime`](#dahaleezdesignoverlay-lifetime) | Keep persistent overlays mounted while their open prop changes. |
+| [`pausable-video`](#dahaleezdesignpausable-video) | Provide a way to pause an autoplaying video that loops. |
 | [`pointer-cursor`](#dahaleezdesignpointer-cursor) | Require the configured cursor on enabled controls. |
 | [`prefer-auto-fill`](#dahaleezdesignprefer-auto-fill) | Prefer auto-fill over auto-fit when the project requires empty grid tracks to retain their space. |
 | [`prefer-min-size`](#dahaleezdesignprefer-min-size) | Allow text containers to grow beyond their fixed height or flex size. |
+| [`reduced-motion-scroll`](#dahaleezdesignreduced-motion-scroll) | Respect reduced motion when calling DOM smooth scrolling APIs. |
 | [`registered-components`](#dahaleezdesignregistered-components) | Require components used from public design modules to have a contract for their original export. |
 | [`require-background-fallback`](#dahaleezdesignrequire-background-fallback) | Require a fallback color behind a background image URL. |
 | [`require-background-repeat`](#dahaleezdesignrequire-background-repeat) | Declare whether a background image URL should repeat. |
@@ -53,11 +79,17 @@ In `design()`: enabled by design() unless excluded, with project contracts appli
 | [`require-variable-fallback`](#dahaleezdesignrequire-variable-fallback) | Provide a fallback for variables missing from a known CSS variable inventory. |
 | [`require-visible-focus`](#dahaleezdesignrequire-visible-focus) | Require a visible focus indicator when removing the outline. |
 | [`require-wrap-gap`](#dahaleezdesignrequire-wrap-gap) | Require a gap for wrapped flex layouts that distribute remaining space between items. |
+| [`stable-live-region`](#dahaleezdesignstable-live-region) | Keep populated polite live regions mounted while their message changes. |
 | [`stylesheet-policy`](#dahaleezdesignstylesheet-policy) | Check root scrolling, hover guards, backgrounds and theme variables in imported local stylesheets. |
 | [`tabular-numerals`](#dahaleezdesigntabular-numerals) | Require tabular figures in financial and statistic value slots. |
+| [`text-contrast`](#dahaleezdesigntext-contrast) | Require WCAG AA contrast for literal text with an explicit opaque foreground and background in the Tailwind theme. |
 | [`text-swap`](#dahaleezdesigntext-swap) | Keep changing action labels stable with reserved space or a motion-aware transition. |
+| [`touch-action-on-drag`](#dahaleezdesigntouch-action-on-drag) | Set touch-action for manual Motion pan gestures so browser scrolling does not cancel them. |
 | [`transform-origin`](#dahaleezdesigntransform-origin) | Require a trigger-relative origin when scaling a popover. |
+| [`transition-covers-change`](#dahaleezdesigntransition-covers-change) | Include individual Tailwind 4 transform properties in custom transition lists. |
+| [`unique-layout-id`](#dahaleezdesignunique-layout-id) | Prevent an array map from assigning the same Motion layoutId to every item. |
 | [`use-tokens`](#dahaleezdesignuse-tokens) | Use project tokens for colors, numeric scales and configured utility families. |
+| [`valid-transition-list`](#dahaleezdesignvalid-transition-list) | Require comma-separated CSS properties in Tailwind transition and will-change lists. |
 
 ## `@dahaleez/design/animation-duration`
 
@@ -686,6 +718,656 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/aria-label-needs-role`
+
+Require a nameable role for labels on generic div and span elements.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/classname-passthrough`
+
+Forward class props accepted by registered components that allow caller styling.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "discoverVariants": {
+              "type": "boolean"
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "componentEntries": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/closed-variants`
+
+Keep registered components' variant prop types within their configured choices.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "replaces": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "discoverVariants": {
+              "type": "boolean"
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "allowRestyling": {
+              "type": "boolean"
+            },
+            "allowStyle": {
+              "type": "boolean"
+            },
+            "allowClassGroups": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placement",
+                  "layout"
+                ]
+              }
+            },
+            "allowUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "forbidUtilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "customScrollbar": {
+              "type": "boolean"
+            },
+            "focusVisible": {
+              "type": "boolean"
+            },
+            "minHitAreaPx": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "cursor": {
+              "enum": [
+                "pointer",
+                "default"
+              ]
+            },
+            "disableLabelSelection": {
+              "type": "boolean"
+            },
+            "tabularNumerals": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "latin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "arabic": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "triggerOrigin": {
+              "type": "boolean"
+            },
+            "iconSwap": {
+              "type": "boolean"
+            },
+            "textSwap": {
+              "type": "boolean"
+            },
+            "interruptible": {
+              "type": "boolean"
+            },
+            "maxDurationMs": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "componentEntries": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+]
+```
+
+## `@dahaleez/design/complete-truncation`
+
+Complete the overflow, wrapping and box properties needed for text truncation.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/component-boundaries`
 
 Keep component implementation imports behind declared public entry points.
@@ -1209,6 +1891,14 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/font-preload-crossorigin`
+
+Use the same CORS mode for font preloads and font requests.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/form-ownership`
 
 Require submit controls to reference an existing form in a fully inspectable document.
@@ -1216,6 +1906,181 @@ Require submit controls to reference an existing form in a fully inspectable doc
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/design/icon-button-label`
+
+Require an accessible name on exposed icon-only buttons.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "from"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parent": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "requiredParts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "dialogTitle": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "retainOnExit": {
+              "type": "boolean"
+            },
+            "loadingPlaceholder": {
+              "type": "object",
+              "required": [
+                "name",
+                "from"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "iconOnly": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "object",
+              "required": [
+                "sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "sizes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    ]
+                  }
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]
+```
 
 ## `@dahaleez/design/icon-identity`
 
@@ -1702,6 +2567,30 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/image-needs-name`
+
+Give visible elements with explicit image or graphic roles an accessible name.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/inert-when-invisible`
+
+Keep Motion controls that animate to zero opacity out of the tab order.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/input-autocomplete`
+
+Declare an autocomplete purpose on identifiable email, phone and password inputs.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/input-font-size`
 
 Require a minimum mobile font size on text inputs and textareas to avoid automatic zoom.
@@ -2038,6 +2927,14 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/label-in-name`
+
+Include the visible text of a button or link in its accessible name.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/label-selection`
 
 Keep labels on configured controls from being selected accidentally.
@@ -2347,6 +3244,14 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/lazy-motion-features`
+
+Require a Motion feature bundle supporting layout, drag and pan on lazy elements.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
 
 ## `@dahaleez/design/letter-spacing`
 
@@ -3168,6 +4073,38 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/minmax-fr-tracks`
+
+Give flexible grid columns a zero minimum when their content can force them wider.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/muted-autoplay`
+
+Mute autoplaying videos that have no native controls.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-dangling-label`
+
+Require explicit labels to reference a labelable control in a fully inspectable document.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-dead-variants`
+
+Reject Tailwind variants that cannot match the native element.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/no-forced-scrollbars`
 
 Prefer automatic overflow to forcing scrollbars on empty or short content.
@@ -3217,6 +4154,22 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/no-hidden-focusable`
+
+Keep keyboard focus out of aria-hidden subtrees.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-hidden-live-region`
+
+Keep live regions exposed to assistive technology.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
 
 ## `@dahaleez/design/no-icon-glyphs`
 
@@ -3393,6 +4346,38 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/no-measure-on-animated`
+
+Prevent a Motion element from animating a dimension from its own useMeasure ref.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-number-input-for-codes`
+
+Preserve leading zeros and formatting in codes, card numbers, postcodes and telephone numbers.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-paste-block`
+
+Allow pasting into editable fields unless the handler processes the pasted content.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-press-when-disabled`
+
+Guard press scaling on native controls that can be disabled.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/no-raw-svg-colors`
 
 Use currentColor or semantic color variables for SVG paint attributes.
@@ -3432,6 +4417,14 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/no-squashed-icons`
+
+Keep SVG icons and checkboxes from shrinking beside growing text in a flex row.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
 
 ## `@dahaleez/design/no-static-styles`
 
@@ -3477,6 +4470,14 @@ Use a dynamic viewport height for full-height mobile layouts.
 ## `@dahaleez/design/no-stretched-sticky`
 
 Prevent a sticky grid item from stretching to the full height of its track.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/no-transition-all`
+
+Require explicit transition properties instead of transitioning every property.
 
 - **Default:** on
 - **Type information:** not needed
@@ -3577,6 +4578,14 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/overlay-fits-viewport`
+
+Keep tall content reachable inside vertically centered fixed panels.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
 
 ## `@dahaleez/design/overlay-lifetime`
 
@@ -3752,6 +4761,14 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/pausable-video`
+
+Provide a way to pause an autoplaying video that loops.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
 
 ## `@dahaleez/design/pointer-cursor`
 
@@ -4090,6 +5107,14 @@ Options schema:
 ## `@dahaleez/design/prefer-min-size`
 
 Allow text containers to grow beyond their fixed height or flex size.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/reduced-motion-scroll`
+
+Respect reduced motion when calling DOM smooth scrolling APIs.
 
 - **Default:** on
 - **Type information:** not needed
@@ -5830,6 +6855,14 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/stable-live-region`
+
+Keep populated polite live regions mounted while their message changes.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/stylesheet-policy`
 
 Check root scrolling, hover guards, backgrounds and theme variables in imported local stylesheets.
@@ -6167,6 +7200,67 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/text-contrast`
+
+Require WCAG AA contrast for literal text with an explicit opaque foreground and background in the Tailwind theme.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allow": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "stylesheets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "families": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "replace": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "theme": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "enum": [
+              false
+            ]
+          }
+        ]
+      }
+    }
+  }
+]
+```
+
 ## `@dahaleez/design/text-swap`
 
 Keep changing action labels stable with reserved space or a motion-aware transition.
@@ -6476,6 +7570,14 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/touch-action-on-drag`
+
+Set touch-action for manual Motion pan gestures so browser scrolling does not cancel them.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
 
 ## `@dahaleez/design/transform-origin`
 
@@ -6787,6 +7889,22 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/design/transition-covers-change`
+
+Include individual Tailwind 4 transform properties in custom transition lists.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/design/unique-layout-id`
+
+Prevent an array map from assigning the same Motion layoutId to every item.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/design/use-tokens`
 
 Use project tokens for colors, numeric scales and configured utility families.
@@ -6847,3 +7965,11 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/design/valid-transition-list`
+
+Require comma-separated CSS properties in Tailwind transition and will-change lists.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —

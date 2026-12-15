@@ -1,0 +1,85 @@
+import { ruleTester } from "../../../../test/rule-tester.ts"
+import { completeTruncation } from "./complete-truncation.ts"
+
+const errors = [{ messageId: "ellipsis" }]
+ruleTester("tsx").run("complete-truncation", completeTruncation, {
+  valid: [
+    'h.p.class(extra).class("text-ellipsis")',
+    'h.p.class(extra,"text-ellipsis")',
+    '<p className="text-ellipsis" classList={classes}/>',
+    '<p style={{"--WebkitLineClamp":3}}/>',
+    '<div className="flex"><p className="truncate">{title}</p></div>',
+    '<div className="flex"><div className="min-w-0"><p className="truncate">{title}</p></div></div>',
+    '<div className="flex *:min-w-0"><div><p className="truncate">{title}</p></div></div>',
+    '<div className="flex"><div className={layout}><p className="truncate">{title}</p></div></div>',
+    '<div className="flex"><div><p className="truncate w-40">{title}</p></div></div>',
+    '<div className="flex"><div><p className="truncate">Short</p></div></div>',
+    '<div className="flex flex-col"><div><p className="truncate">{title}</p></div></div>',
+    '<div className="flex"><Card><p className="truncate">{title}</p></Card></div>',
+    'h.div.class("flex").children(h.div.class("overflow-hidden").children(h.p.class("truncate").children(title)))',
+    '<p className="text-ellipsis" style={{textOverflow:"clip"}}/>',
+    '<p className="text-ellipsis" style={{[prop]:"hidden"}}/>',
+    '<p className="text-ellipsis" style={{whiteSpace:mode}}/>',
+    '<input className="text-ellipsis"/>',
+    '<Heading className="text-ellipsis"/>',
+    '<p className="truncate"/>',
+    '<p className="line-clamp-2 text-ellipsis"/>',
+    '<p className="overflow-hidden whitespace-nowrap text-ellipsis"/>',
+    '<p className="overflow-hidden md:whitespace-nowrap md:text-ellipsis"/>',
+    '<p className="overflow-x-auto text-ellipsis [white-space:nowrap]"/>',
+    '<p className="[overflow:clip] text-nowrap text-ellipsis"/>',
+    '<p className="text-ellipsis" style={{overflow:"hidden", whiteSpace:"nowrap"}}/>',
+    '<p className="text-ellipsis" style={style}/>',
+    '<p className="text-ellipsis" {...props}/>',
+    "<p className={`text-ellipsis ${classes}`}/>",
+    '<p className={small ? "truncate" : "text-ellipsis whitespace-nowrap overflow-hidden"}/>',
+    '<p style={{WebkitLineClamp:2,display:"-webkit-box",WebkitBoxOrient:"vertical",overflow:"hidden"}}/>',
+    "<p style={{WebkitLineClamp:lines}}/>",
+    "<p style={{...style,WebkitLineClamp:2}}/>",
+    '<p style={{WebkitLineClamp:2}} className="line-clamp-2"/>',
+    '<p style={{textOverflow:"ellipsis",overflow:"hidden",whiteSpace:"nowrap"}}/>',
+    'h.p.class("overflow-hidden whitespace-nowrap").class("text-ellipsis")',
+    'h.p.class("text-ellipsis").style({"white-space":"nowrap",overflow:"clip"})',
+    'h.p.class("text-ellipsis").attrs(props)',
+    'const h=local; h.p.class("text-ellipsis")',
+  ],
+  invalid: [
+    {
+      code: '<div className="flex"><div><p className="truncate">{title}</p><p className="truncate">{subtitle}</p></div></div>',
+      errors: [{ messageId: "wrapper" }],
+    },
+    {
+      code: 'h.div.class("flex").children(h.section.children(h.p.class("truncate").children(user.name)))',
+      errors: [{ messageId: "wrapper" }],
+    },
+    { code: '<p className="text-ellipsis"/>', errors },
+    {
+      code: '<p className="text-ellipsis overflow-visible whitespace-nowrap"/>',
+      errors,
+    },
+    { code: '<p className="overflow-hidden md:text-ellipsis"/>', errors },
+    {
+      code: '<p className="text-ellipsis md:overflow-hidden whitespace-nowrap"/>',
+      errors,
+    },
+    {
+      code: '<p className={ok ? "text-ellipsis" : "overflow-hidden whitespace-nowrap"}/>',
+      errors,
+    },
+    { code: '<p className="text-ellipsis line-clamp-none"/>', errors },
+    { code: '<p style={{textOverflow:"ellipsis"}}/>', errors },
+    {
+      code: "<p style={{WebkitLineClamp:3}}/>",
+      errors: [{ messageId: "clamp" }],
+    },
+    { code: 'h.p.class("text-ellipsis overflow-hidden")', errors },
+    {
+      code: 'h.span.class("[text-overflow:ellipsis] whitespace-nowrap")',
+      errors,
+    },
+    {
+      code: 'h.p.style({"-webkit-line-clamp":"2"})',
+      errors: [{ messageId: "clamp" }],
+    },
+  ],
+})

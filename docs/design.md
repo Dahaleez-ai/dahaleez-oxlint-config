@@ -1,6 +1,6 @@
 # Design checks for JSX and Effect UI
 
-`design()` enables 54 checks at error severity in your Oxlint config. It leaves the base
+`design()` enables 86 checks at error severity in your Oxlint config. It leaves the base
 preset's environment, library detection and type checking in place.
 No theme file, component catalog or Tailwind installation is required.
 
@@ -20,7 +20,7 @@ For Effect UI, import `effect` from `dahaleez-oxlint-config/effect` and use
 
 ## What runs by default
 
-The [52 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
+The [84 design rules](rules/design.md) and the two [shared class checks](rules/tailwind.md)
 are on. The latter keep their existing IDs so an element checked by React
 and design receives one finding per rule. No other linter or executable
 is needed. Rules that require project facts wait for those facts. For
@@ -103,6 +103,46 @@ source file. An unusable explicit theme reports a configuration finding
 on files with class candidates. Missing, ambiguous or unsupported automatic
 themes defer compiler checks. Set `tokens.theme: false` to disable
 compilation. Palette, arbitrary value and explicit policy checks still run.
+
+## Accessibility and motion
+
+The preset checks accessible names, keyboard reachability, live regions,
+one-time codes, autocomplete, clipboard access and media controls. Native
+control checks work in JSX and Effect UI. Keep live regions mounted and
+update their text when the message changes.
+
+```tsx
+<p role="status">{saved && t("saved")}</p>
+<input type="text" inputMode="numeric" autoComplete="one-time-code" />
+<button className="focus-visible:ring-2" aria-label={t("close")}>
+  <CloseIcon />
+</button>
+```
+
+Tailwind 4 stores the outline style in a custom property. After
+`outline-none`, a width such as `focus-visible:outline-2` needs a visible
+style such as `focus-visible:outline-solid`. Transition checks catch
+invalid property lists and changes to independent scale or translate
+properties that a transform-only transition misses.
+
+The Motion checks use imports from `motion/react` or `framer-motion`.
+They cover repeated layout IDs, invisible controls, feature bundles,
+manual pan handling and measured dimensions that animate themselves.
+The component checks use `componentEntries` and `components` to inspect
+direct exports for open-ended variant types and dropped class props.
+
+## Check text contrast
+
+`text-contrast` is an error for literal text with a resolvable, opaque
+foreground and background in the same class group. It checks the base
+theme and dark overrides. It uses the WCAG AA minimum of 4.5 to 1 for
+explicit small sizes and 3 to 1 when large text is possible. It skips
+ambiguous, transparent and dynamic colors. The CSS loader also understands
+package root exports that supply a `style` condition.
+
+Check rendered pages for inherited colors, images, gradients, translated
+text and CSS outside the compiler's view. Use a keyboard and a screen
+reader to verify focus and announcements.
 
 ## Keep classes and styles inspectable
 

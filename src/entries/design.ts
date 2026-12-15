@@ -67,6 +67,7 @@ export const DESIGN_MODULES: ReadonlyArray<ModuleManifest> = [designManifest]
 
 const CONTRACT_RULES: ReadonlyArray<DesignRule> = [
   "exit-content",
+  "icon-button-label",
   "icon-identity",
   "icon-swap",
   "interruptible-animation",
@@ -110,6 +111,7 @@ const configureStyling = (
 ): void => {
   if (options.tokens !== undefined) {
     set("use-tokens", options.tokens)
+    set("text-contrast", options.tokens)
     set("no-unknown-classes", options.tokens)
   }
   if (options.styles !== undefined) {
@@ -183,6 +185,14 @@ const configureOwnership = (
   const publicModules = [
     ...new Set([...(options.publicModules ?? []), ...Object.keys(entries)]),
   ]
+  if (components.length > 0 && Object.keys(entries).length > 0) {
+    for (const name of ["closed-variants", "classname-passthrough"]) {
+      rules[`@dahaleez/design/${name}`] = [
+        "error",
+        { components, componentEntries: entries },
+      ]
+    }
+  }
   if (publicModules.length) {
     rules["@dahaleez/design/component-boundaries"] = [
       "error",
