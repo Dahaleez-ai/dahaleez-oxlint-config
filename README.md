@@ -9,11 +9,18 @@ Every rule is an error. The custom rules' messages say how to fix the code.
 ## Install
 
 ```sh
-pnpm add -D dahaleez-oxlint-config oxlint tsrs
+pnpm add -D dahaleez-oxlint-config oxlint tsrs@^7.1.0
 ```
 
-You need Node 22.18 or later. `tsrs` gives oxlint the type information that
-type-aware rules need.
+You need Node 22.18 or later. Oxlint automatically uses `tsrs-lint` from
+`tsrs`. The TypeScript, React and Effect presets enable both type-aware
+rules and TypeScript diagnostics by default. Run `pnpm exec oxlint` to
+check linted files. Keep the project-wide type check for files outside
+the lint scope and for Effect diagnostics.
+
+For quick local feedback, run `pnpm exec tsrs --fast --noEmit`. Fast mode
+uses extra caches and can change diagnostics. Keep the default checker
+settings in CI. For editor integration, see [Oxc’s SDK setup](https://oxc.rs/docs/guide/usage/typechecker.html#use-tsrs-in-your-editor).
 
 ## Use
 
