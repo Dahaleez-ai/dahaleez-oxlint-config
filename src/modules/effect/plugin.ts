@@ -5,9 +5,11 @@ import { bannedImportsRule } from "../../lib/banned-imports.ts"
 import type { RulesOf } from "../../lib/types.ts"
 import { effectManifest } from "./manifest.ts"
 import { boundedRetry } from "./rules/bounded-retry.ts"
+import { cachePolicy } from "./rules/cache-policy.ts"
 import { effectFnNameFormat } from "./rules/effect-fn-name-format.ts"
 import { effectImportStyle } from "./rules/effect-import-style.ts"
 import { layerProvideCompositionRootOnly } from "./rules/layer-provide-composition-root-only.ts"
+import { namespacedErrors } from "./rules/namespaced-errors.ts"
 import { noAbortPlumbing } from "./rules/no-abort-plumbing.ts"
 import { noBlockingLayerAcquisition } from "./rules/no-blocking-layer-acquisition.ts"
 import { noCatchAllCause } from "./rules/no-catch-all-cause.ts"
@@ -64,6 +66,7 @@ import { preserveThrownCause } from "./rules/preserve-thrown-cause.ts"
 import { requireBoundedCapacity } from "./rules/require-bounded-capacity.ts"
 import { requireForceKillAfter } from "./rules/require-force-kill-after.ts"
 import { requireRedactedSecretConfig } from "./rules/require-redacted-secret-config.ts"
+import { retryAtBoundaries } from "./rules/retry-at-boundaries.ts"
 import { taggedErrorShape } from "./rules/tagged-error-shape.ts"
 
 const rules: RulesOf<typeof effectManifest> = {
@@ -111,6 +114,9 @@ const rules: RulesOf<typeof effectManifest> = {
   "require-force-kill-after": requireForceKillAfter,
   "no-run-collect-on-unbounded-stream": noRunCollectOnUnboundedStream,
   "no-fork-detach": noForkDetach,
+  "cache-policy": cachePolicy,
+  "namespaced-errors": namespacedErrors,
+  "retry-at-boundaries": retryAtBoundaries,
   "bounded-retry": boundedRetry,
   "no-hand-rolled-retry-loop": noHandRolledRetryLoop,
   "require-bounded-capacity": requireBoundedCapacity,

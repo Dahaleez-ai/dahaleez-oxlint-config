@@ -28,6 +28,12 @@ ruleTester("ts").run("tagged-error-shape", taggedErrorShape, {
   ].map((code) => ({ code, filename })),
   invalid: [
     {
+      code: 'import {Schema} from "effect"; class StoreError extends Schema.TaggedError()("Store.OtherError",{}){}',
+      output:
+        'import {Schema} from "effect"; class StoreError extends Schema.TaggedError()("Store.StoreError",{}){}',
+      errors: [{ messageId: "tagMismatch" }],
+    },
+    {
       code: `import { Schema } from "effect"
              export class RepoNotFoundError extends Schema.TaggedError<RepoNotFoundError>()("NotFound", {}) {}`,
       output: `import { Schema } from "effect"

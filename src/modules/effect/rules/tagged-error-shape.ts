@@ -36,7 +36,7 @@ export const taggedErrorShape: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Require a `Schema.TaggedError` class to end in `Error` and carry its class name as `_tag`, and Effect code to declare tagged classes with Schema instead of a hand-written `_tag`.",
+        "Require a `Schema.TaggedError` class to end in `Error` and carry its optionally qualified class name as `_tag`, and Effect code to declare tagged classes with Schema instead of a hand-written `_tag`.",
     },
     fixable: "code",
     schema: [],
@@ -70,12 +70,22 @@ export const taggedErrorShape: Rule = defineRule({
       }
       const [tag] = tagCall.arguments
       const tagValue = tag === undefined ? undefined : staticString(tag)
-      if (tag !== undefined && tagValue !== undefined && tagValue !== id.name) {
+      const prefix =
+        tagValue?.slice(
+          0,
+          Math.max(tagValue.lastIndexOf("/"), tagValue.lastIndexOf(".")) + 1
+        ) ?? ""
+      if (
+        tag !== undefined &&
+        tagValue !== undefined &&
+        tagValue !== prefix + id.name
+      ) {
         context.report({
           node: tag,
           messageId: "tagMismatch",
-          data: { name: id.name, tag: tagValue },
-          fix: (fixer) => fixer.replaceText(tag, JSON.stringify(id.name)),
+          data: { name: prefix + id.name, tag: tagValue },
+          fix: (fixer) =>
+            fixer.replaceText(tag, JSON.stringify(prefix + id.name)),
         })
       }
       if (!id.name.endsWith("Error")) {

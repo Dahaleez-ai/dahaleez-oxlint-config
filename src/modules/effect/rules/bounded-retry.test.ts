@@ -38,6 +38,10 @@ const b = Effect.retry(call, Schedule.recurs(3).pipe(Schedule.concat(Schedule.sp
      export const g = Effect.retry(Schedule.spaced("1 second"))`,
   ].map((code) => ({ code, filename })),
   invalid: [
+    `${imports}const times=Number.POSITIVE_INFINITY; Effect.retry(call,{times})`,
+    `${imports}const retry = Effect.retryOrElse(call, Schedule.forever, fallback)`,
+    `${imports}const retry = call.pipe(Effect.retryOrElse(Schedule.forever, fallback))`,
+    `${imports}const retry = call.pipe(Effect.retry({ times: Infinity }))`,
     `import { Effect, Schedule } from "effect"
              export const a = call.pipe(Effect.retry(Schedule.exponential("100 millis")))`,
     `import { Effect, Schedule } from "effect"

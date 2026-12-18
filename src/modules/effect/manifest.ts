@@ -122,6 +122,9 @@ export const effectManifest: ModuleManifest<
   | "require-force-kill-after"
   | "no-run-collect-on-unbounded-stream"
   | "no-fork-detach"
+  | "cache-policy"
+  | "namespaced-errors"
+  | "retry-at-boundaries"
   | "bounded-retry"
   | "no-hand-rolled-retry-loop"
   | "require-bounded-capacity"
@@ -189,6 +192,9 @@ export const effectManifest: ModuleManifest<
     "require-force-kill-after": {},
     "no-run-collect-on-unbounded-stream": {},
     "no-fork-detach": {},
+    "cache-policy": { offIn: TEST_FILES },
+    "namespaced-errors": { offIn: TEST_FILES },
+    "retry-at-boundaries": { offIn: TEST_FILES },
     "bounded-retry": {},
     "no-hand-rolled-retry-loop": { offIn: TEST_FILES },
     "require-bounded-capacity": { offIn: TEST_FILES },

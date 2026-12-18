@@ -161,3 +161,31 @@ it("keeps clock advice with Effect and uses Temporal inside promise zones", asyn
     "src/routes/date.ts @dahaleez/typescript(prefer-temporal)",
   ])
 })
+
+it("enforces Effect policies as errors and keeps retry bounds at approved adapters", async () => {
+  const diagnostics = await lintProject({
+    config: CONFIG.replace(
+      "roots:",
+      'retryBoundaries: ["src/adapter.ts"], roots:'
+    ),
+    dependencies: { effect: "^4.1.7" },
+    files: {
+      "src/adapter.ts":
+        'import {Effect,Schedule} from "effect"; export const a=Effect.retry(work,Schedule.forever)',
+      "src/service.ts":
+        'import {Effect,Schema,Cache} from "effect"; export class StoreError extends Schema.TaggedError<StoreError>()("StoreError",{}){}; export const read=Effect.option(work); export const c=Cache.make({capacity:1,lookup}); export const a=Effect.retry(work,{times:1}); export const f=Effect.forkDetach(work)',
+    },
+  })
+  const policies = diagnostics.filter((d) =>
+    d.code.startsWith("@dahaleez/effect(")
+  )
+  expect(policies.every((d) => d.severity === "error")).toBe(true)
+  expect(findingsOf(policies)).toStrictEqual([
+    "src/adapter.ts @dahaleez/effect(bounded-retry)",
+    "src/service.ts @dahaleez/effect(cache-policy)",
+    "src/service.ts @dahaleez/effect(namespaced-errors)",
+    "src/service.ts @dahaleez/effect(no-fork-detach)",
+    "src/service.ts @dahaleez/effect(no-swallowed-failure)",
+    "src/service.ts @dahaleez/effect(retry-at-boundaries)",
+  ])
+})

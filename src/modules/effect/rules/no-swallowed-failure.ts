@@ -10,6 +10,7 @@ import {
 import type { FunctionNode } from "../../../lib/ast.ts"
 import { effectRef } from "../../../lib/effect-imports.ts"
 import { resolveConst } from "../internal/bindings.ts"
+import { isPipeFunction, isPipeMethodCall } from "../internal/layers-pipe.ts"
 import {
   ignoresFirstParameter,
   referencedEffectMember,
@@ -150,15 +151,77 @@ const isInsideFinalizer = (context: Context, node: ESTree.Node): boolean => {
   return false
 }
 
+const directValidation = (
+  context: Context,
+  node: ESTree.Node | undefined
+): boolean => {
+  if (!node) {
+    return false
+  }
+  if (qualifiedEffectName(context, node) === "Effect.currentSpan") {
+    return true
+  }
+  if (node.type !== "CallExpression" || node.callee.type !== "CallExpression") {
+    return false
+  }
+  const ref = effectRef(context, node.callee.callee)
+  return (
+    ref?.module === "Schema" &&
+    (ref.member === "decodeEffect" || ref.member === "decodeUnknownEffect")
+  )
+}
+
+const optionSource = (
+  context: Context,
+  node: ESTree.Node
+): ESTree.Node | undefined => {
+  const parent = node.parent
+  if (parent?.type !== "CallExpression") {
+    return undefined
+  }
+  if (parent.callee === node) {
+    return parent.arguments[0]
+  }
+  if (isPipeMethodCall(parent) && parent.arguments[0] === node) {
+    return parent.callee.object
+  }
+  return isPipeFunction(context, parent.callee) && parent.arguments[1] === node
+    ? parent.arguments[0]
+    : undefined
+}
+
+const missing = (context: Context, value: ESTree.Node | undefined): boolean => {
+  if (!value) {
+    return false
+  }
+  const node = unwrapExpression(value)
+  if (node.type === "CallExpression") {
+    return qualifiedEffectName(context, node.callee) === "Option.none"
+  }
+  return (
+    (node.type === "Literal" && node.value === null) ||
+    (node.type === "Identifier" && node.name === "undefined") ||
+    (node.type === "UnaryExpression" && node.operator === "void")
+  )
+}
+
 export const noSwallowedFailure: Rule = defineRule({
   meta: {
     type: "problem",
     docs: {
       description:
-        "Disallow dropping an Effect failure without a trace: a bare `Effect.ignore`, a catch-all handler that returns a placeholder, or a placeholder `Effect.orElseSucceed`.",
+        "Disallow dropping an Effect failure without a trace: lossy optional reads, a bare `Effect.ignore`, a catch-all handler that returns a placeholder, or a placeholder `Effect.orElseSucceed`.",
     },
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: { absenceOnly: { type: "boolean" } },
+        additionalProperties: false,
+      },
+    ],
     messages: {
+      lossyRead:
+        "Preserve typed read failures with Effect.result or catch only a known missing-record tag. Effect.option collapses outages into absence.",
       silentIgnore:
         'Handle the failure, or log it as you drop it: `Effect.ignore({ log: "Warn", message: "<why dropping it is safe>" })`. A bare ignore drops it without a trace.',
       silentCatch:
@@ -168,9 +231,27 @@ export const noSwallowedFailure: Rule = defineRule({
     },
   },
   createOnce(context) {
+    const absenceOnly = (): boolean => {
+      const [options] = context.options
+      return (
+        typeof options === "object" &&
+        options !== null &&
+        !Array.isArray(options) &&
+        options["absenceOnly"] === true
+      )
+    }
     const reportIgnore = (node: ESTree.Node): void => {
       const ref = referencedEffectMember(context, node)
       if (
+        ref?.module === "Effect" &&
+        ref.member === "option" &&
+        !directValidation(context, optionSource(context, node))
+      ) {
+        context.report({ node, messageId: "lossyRead" })
+        return
+      }
+      if (
+        absenceOnly() ||
         ref?.module !== "Effect" ||
         !IGNORES.has(ref.member) ||
         isInsideFinalizer(context, node)
@@ -206,12 +287,16 @@ export const noSwallowedFailure: Rule = defineRule({
           return
         }
         if (name === "Effect.orElseSucceed") {
-          if (returnsPlaceholder(handler)) {
+          if (
+            missing(context, returnedExpression(handler)) ||
+            (!absenceOnly() && returnsPlaceholder(handler))
+          ) {
             context.report({ node: handler, messageId: "orElseSucceed" })
           }
           return
         }
         if (
+          !absenceOnly() &&
           CATCH_ALL_HANDLERS.has(name) &&
           ignoresFirstParameter(context, handler) &&
           isSilentSuccess(context, returnedExpression(handler))
