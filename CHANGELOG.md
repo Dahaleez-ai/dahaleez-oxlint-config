@@ -1,5 +1,21 @@
 # dahaleez-oxlint-config
 
+## 0.11.0
+
+### Minor Changes
+
+- 3fc20ad: Add the standalone `xstate()` preset and detect XState 6 in the TypeScript,
+  React and Effect presets. Its 13 errors support `setupEffect`, transition
+  rejections, machine contracts, purity, actor lifecycle and eventless cycles.
+  Use `xstate: false` to exclude a legacy v5 workspace from automatic detection.
+- eabaf66: Add 32 design checks and strengthen keyboard focus checks for Tailwind 4.
+  The checks run as errors and cover JSX, Effect UI, Motion, component
+  contracts, accessibility, layout and theme-based text contrast.
+- f3c9480: Support positional state in Effect UI builders and named non-icon companions
+  in icon slots. Preserve parent checks for mapped children and detect missing
+  parts alongside declared optional children.
+- 689ae43: Enforce explicit cache lifetimes, qualified error tags, retry placement and truthful optional reads in the Effect preset. Preserve tag namespaces when checking class names. Add a project-wide duplicate tag check and extend bounded retries to retryOrElse.
+
 ## 0.10.0
 
 ### Minor Changes
