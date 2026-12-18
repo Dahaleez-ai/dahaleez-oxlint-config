@@ -13,6 +13,11 @@ const errors = [{ messageId: "parent" }]
 
 ruleTester("tsx").run("require-parent", requireParent, {
   valid: [
+    { code: `${imports}F(h).children(...rows.map(row => T(h,row)))`, options },
+    {
+      code: `${imports}<F>{rows.flatMap(row => { return [<T/>] })}</F>`,
+      options,
+    },
     {
       code: `${imports}const Parent=F, Title=T; <Parent><Title/></Parent>`,
       options,
@@ -24,6 +29,21 @@ ruleTester("tsx").run("require-parent", requireParent, {
     { code: 'import {FieldTitle} from "unrelated"; <FieldTitle/>', options },
   ],
   invalid: [
+    {
+      code: `${imports}F(h).children(rows.map(row => { T(h); return row }))`,
+      options,
+      errors,
+    },
+    {
+      code: `${imports}F(h).children(rows.filter(row => T(h)))`,
+      options,
+      errors,
+    },
+    {
+      code: `${imports}F(h).children(...rows.map(row => () => T(h)))`,
+      options,
+      errors,
+    },
     { code: `${imports}const Title=T; <Title/>`, options, errors },
     { code: `${imports}const Title=T; Title(h,{})`, options, errors },
     {

@@ -5,6 +5,7 @@ import { isGlobalNamed } from "../../../lib/scope.ts"
 import { jsxValue } from "../../../lib/ui.ts"
 import { attributeName } from "../../react/internal/jsx.ts"
 import { contractValue } from "./contract-values.ts"
+import { effectArgs } from "./effect-options.ts"
 
 interface Prop {
   readonly name: string
@@ -138,7 +139,8 @@ export const contractProps = (
     | ESTree.JSXOpeningElement
     | ESTree.CallExpression
     | ESTree.MemberExpression,
-  unknown: Unknown
+  unknown: Unknown,
+  contract?: { readonly name: string; readonly from: string }
 ): ReadonlyArray<Prop> => {
   const props: Props = new Map()
   const spread = spreadProps(context, unknown)
@@ -154,10 +156,12 @@ export const contractProps = (
     }
   } else {
     if (element.type === "CallExpression") {
-      for (const [index, arg] of element.arguments.entries()) {
-        if (index === 0 && arg.type === "Identifier" && arg.name === "h") {
-          continue
-        }
+      for (const arg of effectArgs(
+        context,
+        element,
+        contract?.from,
+        contract?.name
+      )) {
         spread(props, arg, arg)
       }
     }

@@ -1,7 +1,11 @@
 import { defineRule } from "@oxlint/plugins"
 import type { Context, Rule } from "@oxlint/plugins"
 
-import { compositionSchema, forComposition } from "../internal/composition.ts"
+import {
+  compositionSchema,
+  forComposition,
+  matches,
+} from "../internal/composition.ts"
 import { contractValues } from "../internal/contract-values.ts"
 import { descendants } from "../internal/elements.ts"
 import type { UiElement } from "../internal/elements.ts"
@@ -67,7 +71,8 @@ export const iconIdentity: Rule = defineRule({
       for (const icon of descendants(element)) {
         if (
           icon.parent !== element ||
-          (icon.from === undefined && icon.tag !== "svg")
+          (icon.from === undefined && icon.tag !== "svg") ||
+          policy.companions?.some((part) => matches(icon, part)) === true
         ) {
           continue
         }

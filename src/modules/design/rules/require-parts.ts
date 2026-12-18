@@ -90,7 +90,7 @@ export const requireParts: Rule = defineRule({
   createOnce(context) {
     return forComposition(
       context,
-      (element, contract) => {
+      (element, contract, contracts) => {
         const title = contract?.dialogTitle
         const required = contract?.requiredParts ?? []
         const dialog = title !== undefined || nativeDialog(context, element)
@@ -105,7 +105,14 @@ export const requireParts: Rule = defineRule({
             children,
             (item) =>
               (title !== undefined && matches(item, title)) ||
-              required.some((part) => matches(item, part))
+              required.some((part) => matches(item, part)) ||
+              contracts.some(
+                (part) =>
+                  part.parent !== undefined &&
+                  matches(item, part) &&
+                  item.parent !== undefined &&
+                  matches(item.parent, part.parent)
+              )
           )
         ) {
           return

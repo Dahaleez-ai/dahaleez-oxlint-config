@@ -30,6 +30,11 @@ const restyle = { messageId: "restyle" }
 
 ruleTester("tsx").run("component-contracts", componentContracts, {
   valid: [
+    {
+      code: `${alias}Save(h, state, {tone:"quiet"})`,
+      options: [[{ ...action, strict: true }]],
+      settings: { effectOptionsIndex: { "@app/ui": { Action: 2 } } },
+    },
     "<button />",
     {
       code: 'import type { Button } from "old-ui"; type Label = typeof Button',
@@ -56,6 +61,24 @@ ruleTester("tsx").run("component-contracts", componentContracts, {
     },
   ],
   invalid: [
+    {
+      code: `${alias}Save(h, state, {tone:"ghost"})`,
+      options: [[{ ...action, strict: true }]],
+      settings: { effectOptionsIndex: { "@app/ui": { Action: 2 } } },
+      errors: [variant],
+    },
+    {
+      code: `${alias}Save(h, state, options)`,
+      options: [[{ ...action, strict: true }]],
+      settings: { effectOptionsIndex: { "@app/ui": { Action: 2 } } },
+      errors: [{ messageId: "spread" }],
+    },
+    {
+      code: `${alias}Save(h, state).class("p-4")`,
+      options: [[{ ...action, strict: true }]],
+      settings: { effectOptionsIndex: { "@app/ui": { Action: 2 } } },
+      errors: [restyle],
+    },
     { code: 'import {Button} from "old-ui"', options, errors: [prefer] },
     {
       code: 'import * as Old from "old-ui"; <Old.Button>Save</Old.Button>',

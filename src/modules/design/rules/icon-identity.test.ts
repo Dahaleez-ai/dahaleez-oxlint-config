@@ -18,6 +18,20 @@ const options = [
     ],
   },
 ]
+const withSpinner = [
+  {
+    components: [
+      {
+        name: "Action",
+        from: "ui",
+        icon: {
+          sources: ["icons"],
+          companions: [{ name: "Spinner", from: "status" }],
+        },
+      },
+    ],
+  },
+]
 const imports =
   'import { Action as A } from "ui"; import * as Icons from "icons"; '
 const source = { messageId: "source" }
@@ -25,6 +39,11 @@ const value = { messageId: "value" }
 
 ruleTester("tsx").run("icon-identity", iconIdentity, {
   valid: [
+    {
+      code: `${imports}import { Spinner as Busy } from "status"; A(h,state).children(Busy(h),Icons.Check(h))`,
+      options: withSpinner,
+      settings: { effectOptionsIndex: { ui: { Action: 2 } } },
+    },
     {
       code: `${imports}<A><Icons.Check size={16} slot="start" title="Done"/></A>`,
       options,
@@ -46,6 +65,17 @@ ruleTester("tsx").run("icon-identity", iconIdentity, {
     { code: `${imports}<Icons.Check size={20}/>`, options },
   ],
   invalid: [
+    {
+      code: `${imports}import { Spinner } from "other"; A(h,state).children(Spinner(h))`,
+      options: withSpinner,
+      settings: { effectOptionsIndex: { ui: { Action: 2 } } },
+      errors: [source],
+    },
+    {
+      code: `${imports}import { Unknown } from "status"; <A><Unknown/></A>`,
+      options: withSpinner,
+      errors: [source],
+    },
     {
       code: `${imports}import { Check as Done } from "other"; <A><Done/></A>`,
       options,
