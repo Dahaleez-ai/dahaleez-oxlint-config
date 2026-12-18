@@ -18,6 +18,8 @@ interface Reference {
 
 interface IconPolicy {
   readonly sources: ReadonlyArray<string>
+  /** Non-icon children allowed alongside icons in this slot. */
+  readonly companions?: ReadonlyArray<Reference>
   readonly sizes?: ReadonlyArray<string | number>
   readonly slots?: ReadonlyArray<string>
   /** Additional props besides size and slot. */
@@ -71,6 +73,7 @@ export const compositionProperties: Record<
     additionalProperties: false,
     properties: {
       sources: names,
+      companions: { type: "array", items: reference },
       slots: names,
       sizes: {
         type: "array",
@@ -132,10 +135,13 @@ const sizes = (value: unknown): boolean =>
 const isIcon = (input: unknown): input is IconPolicy =>
   isPlainObject(input) &&
   Object.keys(input).every((key) =>
-    ["sources", "slots", "sizes", "props"].includes(key)
+    ["sources", "slots", "sizes", "props", "companions"].includes(key)
   ) &&
   "sources" in input &&
   strings(input.sources) &&
+  (!("companions" in input) ||
+    (Array.isArray(input.companions) &&
+      input.companions.every((item: unknown) => partReference(item)))) &&
   (!("slots" in input) || strings(input.slots)) &&
   (!("props" in input) || strings(input.props, true)) &&
   (!("sizes" in input) || sizes(input.sizes))
@@ -164,7 +170,8 @@ export const forComposition = (
   context: Context,
   check: (
     element: UiElement,
-    contract: CompositionContract | undefined
+    contract: CompositionContract | undefined,
+    contracts: ReadonlyArray<CompositionContract>
   ) => void,
   native = false
 ): VisitorWithHooks => {
@@ -175,7 +182,7 @@ export const forComposition = (
         ? undefined
         : contracts.find((item) => matches(element, item))
     if (native || contract !== undefined) {
-      check(element, contract)
+      check(element, contract, contracts)
     }
   })
   return {

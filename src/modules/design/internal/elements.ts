@@ -15,6 +15,7 @@ import { htmlTag, jsxValue } from "../../../lib/ui.ts"
 import { resolveConst } from "../../effect/internal/bindings.ts"
 import { attributeName, intrinsicTag } from "../../react/internal/jsx.ts"
 import { classTexts } from "../../tailwind/internal/class-values.ts"
+import { effectArgs } from "./effect-options.ts"
 import { utility } from "./utilities.ts"
 import type { Utility } from "./utilities.ts"
 
@@ -199,7 +200,7 @@ const builder = (
     ) {
       return undefined
     }
-    for (const arg of args) {
+    for (const arg of effectArgs(context, current, id.from, id.tag)) {
       if (arg.type !== "Identifier" || arg.name !== "h") {
         attributes(context, data, arg)
       }
@@ -224,8 +225,24 @@ export const descendants = (element: UiElement): ReadonlyArray<UiElement> =>
 type Index = Map<ESTree.Node, UiElement>
 
 const parentOf = (index: Index, node: ESTree.Node): UiElement | undefined => {
+  let returned = false
   for (const ancestor of ancestors(node)) {
+    if (ancestor.type === "ReturnStatement") {
+      returned = true
+    }
     if (isFunctionNode(ancestor)) {
+      const call = ancestor.parent
+      if (
+        call.type === "CallExpression" &&
+        call.arguments[0] === ancestor &&
+        call.callee.type === "MemberExpression" &&
+        (memberName(call.callee) === "map" ||
+          memberName(call.callee) === "flatMap") &&
+        (ancestor.body?.type !== "BlockStatement" || returned)
+      ) {
+        returned = false
+        continue
+      }
       return undefined
     }
     const parent = index.get(ancestor)

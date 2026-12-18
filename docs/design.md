@@ -286,6 +286,30 @@ design({
   suffixes it permits, such as `{ "bg-brand": ["primary", "quiet"] }`.
   The longest prefix wins. Only close a family if its inventory is complete.
 
+## Stateful Effect UI builders
+
+For `Panel(h, state, options)`, set the zero-based position of the first
+options argument in the root Oxlint config. The index is shared by class,
+contract and composition checks. Use the import source and original export
+name even when the local binding is aliased.
+
+```ts
+export default defineConfig({
+  settings: { effectOptionsIndex: { "@app/ui": { Panel: 2 } } },
+  extends: [design()],
+})
+```
+
+This skips the state argument only for calls beginning with `h`. Unknown
+options and chained styles still receive their normal checks. Components
+returned from inline `map` and `flatMap` callbacks retain their owner.
+Declare optional parts with `parent` so they do not hide missing siblings.
+
+For non-icon children in an icon slot, set
+`icon.companions` to exact import references such as
+`[{ from: "@app/status", name: "Spinner" }]`. Other exports from that
+module still need to satisfy the icon policy.
+
 ## Shared package policy
 
 With no additional config file, the preset can read `dahaleez.design`

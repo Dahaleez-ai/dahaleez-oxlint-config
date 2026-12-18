@@ -11,6 +11,11 @@ const missing = [{ messageId: "part" }]
 
 ruleTester("tsx").run("require-parts", requireParts, {
   valid: [
+    {
+      code: `${imports}import {Unknown} from "ui"; Panel(h,state).children(Unknown(h))`,
+      options: visible,
+      settings: { effectOptionsIndex: { ui: { Sheet: 2 } } },
+    },
     '<dialog aria-label="Save"/>',
     '<dialog title="Save"/>',
     '<div role="dialog" aria-labelledby="external"/>',
@@ -37,6 +42,19 @@ ruleTester("tsx").run("require-parts", requireParts, {
     { code: `${imports}<Panel><Wrapper/></Panel>`, options: visible },
   ],
   invalid: [
+    {
+      code: `${imports}import {Body} from "ui"; Panel(h,state).children(Body(h,state).children("Edit"))`,
+      options: [
+        {
+          components: [
+            { ...panel, requiredParts: [title] },
+            { name: "Body", from: "ui", parent: { name: "Sheet", from: "ui" } },
+          ],
+        },
+      ],
+      settings: { effectOptionsIndex: { ui: { Sheet: 2, Body: 2 } } },
+      errors: missing,
+    },
     {
       code: "<dialog/>",
       errors: [{ messageId: "name", line: 1, column: 0, endColumn: 9 }],

@@ -165,15 +165,20 @@ export const componentContracts: Rule = defineRule({
             (parent?.type === "JSXOpeningElement" && parent.name === use.node)
           ) {
             const { contract } = use
-            const props = contractProps(context, parent, (spread) => {
-              if (contract.strict === true) {
-                context.report({
-                  node: spread,
-                  messageId: "spread",
-                  data: { name: contract.name },
-                })
-              }
-            })
+            const props = contractProps(
+              context,
+              parent,
+              (spread) => {
+                if (contract.strict === true) {
+                  context.report({
+                    node: spread,
+                    messageId: "spread",
+                    data: { name: contract.name },
+                  })
+                }
+              },
+              contract
+            )
             for (const prop of props) {
               check(contract, prop.name, prop.node, prop.value)
             }

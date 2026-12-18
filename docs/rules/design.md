@@ -229,6 +229,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -541,6 +562,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -860,6 +902,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -1176,6 +1239,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -1526,6 +1610,27 @@ Options schema:
               },
               "minItems": 1
             },
+            "companions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
             "slots": {
               "type": "array",
               "items": {
@@ -1849,6 +1954,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -2040,6 +2166,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -2214,6 +2361,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -2390,6 +2558,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -2751,6 +2940,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -3068,6 +3278,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -3387,6 +3618,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -3696,6 +3948,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -3896,6 +4169,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -4303,6 +4597,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -4720,6 +5035,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -4903,6 +5239,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -5261,6 +5618,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -5587,6 +5965,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -5904,6 +6303,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -6238,6 +6658,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -6412,6 +6853,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -6588,6 +7050,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",
@@ -7024,6 +7507,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -7395,6 +7899,27 @@ Options schema:
                   },
                   "minItems": 1
                 },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
                 "slots": {
                   "type": "array",
                   "items": {
@@ -7712,6 +8237,27 @@ Options schema:
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "companions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "from"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "slots": {
                   "type": "array",

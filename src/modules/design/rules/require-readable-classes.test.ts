@@ -17,6 +17,11 @@ const exceptions = [
 
 ruleTester("tsx").run("require-readable-classes", requireReadableClasses, {
   valid: [
+    {
+      code: `${alias}Save(h,state,{class:"flex"})`,
+      options: [{ components: [component] }],
+      settings: { effectOptionsIndex: { "@ui": { Action: 2 } } },
+    },
     'import {cva as define} from "cva"; const button = define({base:"inline",variants:{size:{sm:"p-2",md:"p-4"}}}); <button className={button({size})}/>',
     '<div className={(isText ? "text-" : "bg-") + tone}/>',
     'const map = {a:"flex", b:"grid"}; <div className={map[active ? "a" : "b"]}/>',
@@ -73,6 +78,12 @@ ruleTester("tsx").run("require-readable-classes", requireReadableClasses, {
     },
   ],
   invalid: [
+    {
+      code: `${alias}Save(h,state,props)`,
+      options: [{ components: [component] }],
+      settings: { effectOptionsIndex: { "@ui": { Action: 2 } } },
+      errors: [spread],
+    },
     {
       code: 'import {cva as define} from "cva"; const button = define({base:getStyles()}); <button className={button()}/>',
       errors: [opaque],

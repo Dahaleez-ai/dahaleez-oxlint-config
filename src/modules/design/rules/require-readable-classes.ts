@@ -91,12 +91,17 @@ export const requireReadableClasses: Rule = defineRule({
       component: boolean,
       contract?: ComponentContract
     ): void => {
-      const inputs = contractProps(context, node, (spread) => {
-        if (component && !allowSpreads && !reported.has(spread)) {
-          reported.add(spread)
-          context.report({ node: spread, messageId: "spread" })
-        }
-      })
+      const inputs = contractProps(
+        context,
+        node,
+        (spread) => {
+          if (component && !allowSpreads && !reported.has(spread)) {
+            reported.add(spread)
+            context.report({ node: spread, messageId: "spread" })
+          }
+        },
+        contract
+      )
       // why: The component contract already reports each forbidden class prop.
       if (
         contract !== undefined &&
