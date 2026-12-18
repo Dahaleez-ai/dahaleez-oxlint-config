@@ -345,6 +345,14 @@ Use `effect({ ui: false })` to disable just this group.
 For a faster local run, set `DAHALEEZ_TYPE_AWARE=0`. The custom rules then
 skip type information and check syntax only.
 
+## Effect operation policies
+
+`effect({ retryBoundaries: ["src/adapters/retry.ts"] })` permits raw retries only in that adapter. The count or duration check still runs there. Keep idempotency and per-attempt accounting in the adapter. The cache rule follows local constants and static object spreads. Review policies assembled at runtime.
+
+Use `Module.NameError` or `@scope/NameError` for new Schema errors. Preserve a wire contract with a file-specific override such as `"@dahaleez/effect/namespaced-errors": ["error", { "legacy": ["ExistingError"] }]`. In CI, call `assertUniqueErrorTags(files)` from `dahaleez-oxlint-config/effect` with iterable `[path, source]` pairs for one deployable project at a time. It checks module-level literal Schema error declarations across files. Per-file rules cannot share reliable state across lint workers.
+
+The recovery rule allows direct schema validation and optional tracing spans. Use `Effect.result` to inspect failures or catch the specific missing-record tag. Projects migrating incrementally can select `{ "absenceOnly": true }` on `no-swallowed-failure` to check optional reads and missing-value fallbacks independently of ignored finalizers and placeholder checks.
+
 ## Change a rule
 
 Your own `rules` win over the entry's:

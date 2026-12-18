@@ -9,10 +9,15 @@ import {
   unwrapExpression,
 } from "../../../lib/ast.ts"
 import { effectRef, isEffectMember } from "../../../lib/effect-imports.ts"
-import { constInitializer, variableOf } from "../../../lib/scope.ts"
+import {
+  constInitializer,
+  isGlobalNamed,
+  variableOf,
+} from "../../../lib/scope.ts"
+import { resolveConst } from "../internal/bindings.ts"
 import { firstParameterVariables } from "../internal/references.ts"
 
-const RETRY = new Set(["retry"])
+const RETRY = new Set(["retry", "retryOrElse"])
 const UNBOUNDED_SCHEDULES: ReadonlySet<string> = new Set([
   "cron",
   "exponential",
@@ -265,9 +270,18 @@ const scheduleOf = (
   if (policy.type !== "ObjectExpression") {
     return { schedule: policy, builder: undefined }
   }
+  const count = propertyNamed(policy, "times")?.value
+  const times = count && resolveConst(context, count)
   if (
     policy.properties.some((property) => property.type === "SpreadElement") ||
-    propertyNamed(policy, "times") !== undefined
+    (times !== undefined &&
+      !isGlobalNamed(context, times, "Infinity") &&
+      !(
+        times.type === "MemberExpression" &&
+        isGlobalNamed(context, times.object, "Number") &&
+        staticMemberName(times) === "POSITIVE_INFINITY"
+      ) &&
+      !isGlobalNamed(context, times, "undefined"))
   ) {
     return undefined
   }
@@ -282,7 +296,7 @@ export const boundedRetry: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Require every `Effect.retry` policy to be bounded by a count or a duration.",
+        "Require each `Effect.retry` or `Effect.retryOrElse` policy to be bounded by a count or a duration.",
     },
     schema: [],
     messages: {
@@ -296,8 +310,9 @@ export const boundedRetry: Rule = defineRule({
         if (!isEffectMember(context, node.callee, "Effect", RETRY)) {
           return
         }
-        const policy =
-          node.arguments.length >= 2 ? node.arguments[1] : node.arguments[0]
+        const policy = node.arguments.at(
+          effectRef(context, node.callee)?.member === "retryOrElse" ? -2 : -1
+        )
         if (policy === undefined || policy.type === "SpreadElement") {
           return
         }

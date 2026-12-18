@@ -16,6 +16,8 @@ export interface EffectOptions extends TypescriptOptions {
    * `ConfigProvider.from*`, `Layer.provide` at the edge) lift here.
    */
   readonly roots?: ReadonlyArray<string>
+  /** Only these files dispatch raw retries. Bounds still apply. */
+  readonly retryBoundaries?: ReadonlyArray<string>
   /**
    * Files another runtime hosts, where Promises are the native currency: a
    * framework's route handlers, a React hook that bridges to Effect. The
@@ -87,8 +89,13 @@ export const effect = (options: EffectOptions = {}): EntryConfig => {
       : composed.rules,
     overrides: [
       ...composed.overrides,
+      ...offIn(options.retryBoundaries ?? [], [
+        "@dahaleez/effect/retry-at-boundaries",
+      ]),
       ...offIn(options.roots ?? DEFAULT_ROOTS, OFF_IN_ROOTS),
       ...offIn(options.promiseZones ?? [], OFF_IN_PROMISE_ZONES),
     ],
   })
 }
+
+export { assertUniqueErrorTags } from "../modules/effect/internal/error-tags.ts"

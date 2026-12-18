@@ -7,10 +7,12 @@ In `effect()`: always on via `effect()`.
 | Rule | Description |
 | --- | --- |
 | [`banned-imports`](#dahaleezeffectbanned-imports) | Disallow Effect 3 package paths, Effect internals and validation libraries that Effect 4's `Schema` replaces. |
-| [`bounded-retry`](#dahaleezeffectbounded-retry) | Require every `Effect.retry` policy to be bounded by a count or a duration. |
+| [`bounded-retry`](#dahaleezeffectbounded-retry) | Require each `Effect.retry` or `Effect.retryOrElse` policy to be bounded by a count or a duration. |
+| [`cache-policy`](#dahaleezeffectcache-policy) | Require an explicit cache lifetime and reject statically unbounded capacities, including local constant options and spreads. |
 | [`effect-fn-name-format`](#dahaleezeffecteffect-fn-name-format) | Require every `Effect.fn` to carry a literal name that matches its binding: `functionName`, or `Service.method` inside a layer. |
 | [`effect-import-style`](#dahaleezeffecteffect-import-style) | Require Effect modules to be imported by name from their barrel, without renames, namespaces, deep paths or internals. |
 | [`layer-provide-composition-root-only`](#dahaleezeffectlayer-provide-composition-root-only) | Disallow `Layer.provide` and `Layer.provideMerge` outside a composition root and a module's own layer binding. |
+| [`namespaced-errors`](#dahaleezeffectnamespaced-errors) | Require qualified literal Schema.TaggedError tags, preserving explicit legacy wire tags. |
 | [`no-abort-plumbing`](#dahaleezeffectno-abort-plumbing) | Disallow creating, threading and polling `AbortController`/`AbortSignal` in Effect code, where fiber interruption cancels work. |
 | [`no-blocking-layer-acquisition`](#dahaleezeffectno-blocking-layer-acquisition) | Disallow layer acquisition that never completes: endless loops, unbounded repeats and stream consumers run inline instead of forked into the layer scope. |
 | [`no-catch-all-cause`](#dahaleezeffectno-catch-all-cause) | Disallow cause-level recovery (`catchCause`, `catchDefect`, `sandbox`) outside a supervision boundary. |
@@ -47,7 +49,7 @@ In `effect()`: always on via `effect()`.
 | [`no-run-outside-root`](#dahaleezeffectno-run-outside-root) | Disallow running Effects, building a `ManagedRuntime` and reading the process environment into a `ConfigProvider` outside the composition root. |
 | [`no-run-sync-on-suspending-effect`](#dahaleezeffectno-run-sync-on-suspending-effect) | Disallow running an Effect that is known to suspend with `Effect.runSync` or `Effect.runSyncExit`. |
 | [`no-sequential-effect-all`](#dahaleezeffectno-sequential-effect-all) | Disallow a sequential `Effect.all` over a fixed list whose results are discarded. |
-| [`no-swallowed-failure`](#dahaleezeffectno-swallowed-failure) | Disallow dropping an Effect failure without a trace: a bare `Effect.ignore`, a catch-all handler that returns a placeholder, or a placeholder `Effect.orElseSucceed`. |
+| [`no-swallowed-failure`](#dahaleezeffectno-swallowed-failure) | Disallow dropping an Effect failure without a trace: lossy optional reads, a bare `Effect.ignore`, a catch-all handler that returns a placeholder, or a placeholder `Effect.orElseSucceed`. |
 | [`no-throw-in-effect-generator`](#dahaleezeffectno-throw-in-effect-generator) | Disallow a `throw` that escapes the generator of `Effect.gen` or `Effect.fn`. |
 | [`no-unbounded-concurrency`](#dahaleezeffectno-unbounded-concurrency) | Disallow `concurrency: "unbounded"` on an Effect API call over a collection that can grow. |
 | [`no-unredacted-value-in-diagnostic`](#dahaleezeffectno-unredacted-value-in-diagnostic) | Disallow `Redacted.value` inside logs, span names and annotations, failures and `Error` constructors. |
@@ -67,7 +69,8 @@ In `effect()`: always on via `effect()`.
 | [`require-bounded-capacity`](#dahaleezeffectrequire-bounded-capacity) | Require a bounded capacity for Effect queues, hubs and stream buffers instead of `unbounded` or `capacity: "unbounded"`. |
 | [`require-force-kill-after`](#dahaleezeffectrequire-force-kill-after) | Require `forceKillAfter` in the options of every `ChildProcess.make` command. |
 | [`require-redacted-secret-config`](#dahaleezeffectrequire-redacted-secret-config) | Require `Config.Redacted` (or a `Schema.Redacted` codec) for config keys whose name marks a secret. |
-| [`tagged-error-shape`](#dahaleezeffecttagged-error-shape) | Require a `Schema.TaggedError` class to end in `Error` and carry its class name as `_tag`, and Effect code to declare tagged classes with Schema instead of a hand-written `_tag`. |
+| [`retry-at-boundaries`](#dahaleezeffectretry-at-boundaries) | Restrict raw retries to explicit adapter and retry policy files. |
+| [`tagged-error-shape`](#dahaleezeffecttagged-error-shape) | Require a `Schema.TaggedError` class to end in `Error` and carry its optionally qualified class name as `_tag`, and Effect code to declare tagged classes with Schema instead of a hand-written `_tag`. |
 
 ## `@dahaleez/effect/banned-imports`
 
@@ -211,11 +214,20 @@ Options schema:
 
 ## `@dahaleez/effect/bounded-retry`
 
-Require every `Effect.retry` policy to be bounded by a count or a duration.
+Require each `Effect.retry` or `Effect.retryOrElse` policy to be bounded by a count or a duration.
 
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/effect/cache-policy`
+
+Require an explicit cache lifetime and reject statically unbounded capacities, including local constant options and spreads.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+- **Off in:** `**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}`, `**/__tests__/**`, `**/test/**`, `**/tests/**`, `**/e2e/**`
 
 ## `@dahaleez/effect/effect-fn-name-format`
 
@@ -257,6 +269,35 @@ Options schema:
         "description": "Names of the module-level layer bindings that may assemble their own dependencies."
       }
     }
+  }
+]
+```
+
+## `@dahaleez/effect/namespaced-errors`
+
+Require qualified literal Schema.TaggedError tags, preserving explicit legacy wire tags.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+- **Off in:** `**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}`, `**/__tests__/**`, `**/test/**`, `**/tests/**`, `**/e2e/**`
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "properties": {
+      "legacy": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      }
+    },
+    "additionalProperties": false
   }
 ]
 ```
@@ -640,11 +681,27 @@ Disallow a sequential `Effect.all` over a fixed list whose results are discarded
 
 ## `@dahaleez/effect/no-swallowed-failure`
 
-Disallow dropping an Effect failure without a trace: a bare `Effect.ignore`, a catch-all handler that returns a placeholder, or a placeholder `Effect.orElseSucceed`.
+Disallow dropping an Effect failure without a trace: lossy optional reads, a bare `Effect.ignore`, a catch-all handler that returns a placeholder, or a placeholder `Effect.orElseSucceed`.
 
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "properties": {
+      "absenceOnly": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  }
+]
+```
 
 ## `@dahaleez/effect/no-throw-in-effect-generator`
 
@@ -817,9 +874,18 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/effect/retry-at-boundaries`
+
+Restrict raw retries to explicit adapter and retry policy files.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+- **Off in:** `**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}`, `**/__tests__/**`, `**/test/**`, `**/tests/**`, `**/e2e/**`
+
 ## `@dahaleez/effect/tagged-error-shape`
 
-Require a `Schema.TaggedError` class to end in `Error` and carry its class name as `_tag`, and Effect code to declare tagged classes with Schema instead of a hand-written `_tag`.
+Require a `Schema.TaggedError` class to end in `Error` and carry its optionally qualified class name as `_tag`, and Effect code to declare tagged classes with Schema instead of a hand-written `_tag`.
 
 - **Default:** on
 - **Type information:** not needed

@@ -656,6 +656,42 @@ Every native oxlint rule `effect()` decides with all optional modules enabled. J
       "**/e2e/**"
     ],
     "rules": {
+      "@dahaleez/effect/cache-policy": "off"
+    }
+  },
+  {
+    "files": [
+      "**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "**/__tests__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/e2e/**"
+    ],
+    "rules": {
+      "@dahaleez/effect/namespaced-errors": "off"
+    }
+  },
+  {
+    "files": [
+      "**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "**/__tests__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/e2e/**"
+    ],
+    "rules": {
+      "@dahaleez/effect/retry-at-boundaries": "off"
+    }
+  },
+  {
+    "files": [
+      "**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "**/__tests__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/e2e/**"
+    ],
+    "rules": {
       "@dahaleez/effect/no-hand-rolled-retry-loop": "off"
     }
   },

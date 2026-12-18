@@ -5,6 +5,19 @@ const imports = `import { Effect, Scope, Stream } from "effect"\n`
 
 ruleTester("ts").run("no-swallowed-failure", noSwallowedFailure, {
   valid: [
+    {
+      code: 'import { Effect } from "effect"; Effect.option(Effect.currentSpan)',
+    },
+    {
+      code: 'import { Effect, Schema } from "effect"; Schema.decodeEffect(schema)(data).pipe(Effect.option)',
+    },
+    {
+      code: 'import { Effect } from "effect"; function test(Effect){ Effect.option(read) }',
+    },
+    {
+      code: 'import {Effect} from "effect"; work.pipe(Effect.ignore)',
+      options: [{ absenceOnly: true }],
+    },
     ...[
       'export const a = work.pipe(Effect.ignore({ log: "Warn", message: "cache warmup is best effort" }))',
       "export const b = Effect.ignore(warmCache, { log: true })",
@@ -34,8 +47,22 @@ export interface X { ignore: boolean }
 export interface Y { ignore(): void }
 export type Z = Ns.ignore
 `,
-  ].map((code) => ({ code })),
+  ],
   invalid: [
+    {
+      code: 'import {Effect as E} from "effect"; E.option(read)',
+      errors: [{ messageId: "lossyRead" }],
+    },
+    {
+      code: 'import {option} from "effect/Effect"; read.pipe(option)',
+      options: [{ absenceOnly: true }],
+      errors: [{ messageId: "lossyRead" }],
+    },
+    {
+      code: 'import {Effect,Option} from "effect"; read.pipe(Effect.orElseSucceed(()=>Option.none()))',
+      options: [{ absenceOnly: true }],
+      errors: [{ messageId: "orElseSucceed" }],
+    },
     ...[
       "export const a = work.pipe(Effect.ignore)",
       "export const b = Effect.ignoreCause(work)",
