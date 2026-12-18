@@ -25,8 +25,14 @@ you picked.
 
 ## 2. Configure
 
-Install the preset with its peers (`oxlint`, `tsrs`) and write
-`oxlint.config.ts` at the project root:
+Install the preset with its peers (`oxlint`, `tsrs@^7.1.0`). Oxlint uses
+the bundled `tsrs-lint` automatically. Keep `typeAware` and `typeCheck`
+enabled. Verify that plain Oxlint flags a floating promise and a TypeScript
+assignment error before removing a direct `oxlint-tsgolint` dependency.
+Keep the project-wide type check for Effect diagnostics and files outside
+the lint scope.
+
+Write `oxlint.config.ts` at the project root.
 
 ```ts
 import { react } from "dahaleez-oxlint-config/react"
