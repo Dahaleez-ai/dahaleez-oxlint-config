@@ -45,11 +45,20 @@ jobs:
       - name: Pin npm for trusted publishing
         run: npm install --global npm@12.2.3
 
+      - name: Mint release app token
+        id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - name: Version
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm version-packages
+          github-token: ${{ steps.app-token.outputs.token || github.token }}
 
       - name: Publish and release
         if: steps.changesets.outputs.has-changesets == 'false'
